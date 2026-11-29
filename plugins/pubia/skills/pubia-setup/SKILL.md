@@ -1,9 +1,9 @@
 ---
 name: pubia-setup
-description: PUBIA skill. Prepares a novel's working folder for the rest of PUBIA via the command `pubia setup`: asks for the Scrivener sync folder, verifies it can actually read the draft, writes pubia.json (novel, author, language, era, paths, typographic conventions), creates the biblia/ and revisiones/ layout with the bible skeleton, adds a .gitignore, and explains step by step how to set up "Sync with External Folder" in Scrivener so the text flows out without copy-paste and nothing is ever written back into the project. It also states the read-only guarantee: PUBIA only writes inside biblia/ and revisiones/. Use when the user says "pubia setup", "configura la novela", "empezamos con una novela nueva", "donde pongo el manuscrito", or when another PUBIA skill finds no pubia.json.
+description: PUBIA skill. Prepares a novel's working folder for the rest of PUBIA via the command `pubia setup`: asks for the Scrivener sync folder, verifies it can actually read the draft, writes pubia.json (novel, author, language and variety, periods, sync folder, typographic conventions), creates the biblia/ and revisiones/ layout with the bible skeleton, adds a .gitignore, and explains step by step how to set up "Sync with External Folder" in Scrivener so the text flows out without copy-paste and nothing is ever written back into the project. It also states the read-only guarantee: PUBIA only writes inside biblia/ and revisiones/. Use when the user says "pubia setup", "configura la novela", "empezamos con una novela nueva", "donde pongo el manuscrito", or when another PUBIA skill finds no pubia.json.
 metadata:
   author: Julio Fernández
-  version: "0.3.1"
+  version: "0.3.5"
 ---
 
 # pubia-setup (PUBIA)

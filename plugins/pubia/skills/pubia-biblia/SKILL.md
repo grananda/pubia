@@ -3,7 +3,7 @@ name: pubia-biblia
 description: PUBIA skill. Builds and maintains the novel bible via the command `pubia biblia`: the persistent memory that lets the corrector check continuity across a whole novel written over months. It reads the manuscript from the Scrivener sync folder and extracts into Markdown under biblia/ (personajes, cronologia, lugares, tramas, lexico-y-estilo, decisiones) every fact the text commits to -- exact spellings, physical traits, kinships, ages, dates, places and distances, objects, who knows what and since when, open plot threads, invented lexicon and style conventions -- each with the chapter it comes from, separating author canon from inferences still to confirm. It works incrementally by document fingerprint, never rewrites declared canon, and flags contradictions instead of picking a side. Use when the user says "actualiza la biblia", "pubia biblia", "extrae los personajes", "apunta esto como canon", "que sabemos de este personaje", or after writing new chapters.
 metadata:
   author: Julio Fernández
-  version: "0.3.3"
+  version: "0.3.5"
 ---
 
 # pubia-biblia (PUBIA)
@@ -35,7 +35,7 @@ Write the bible in the author's language (Spanish by default). This SKILL.md is 
 
 | Fichero | Contenido |
 |---|---|
-| `00-indice.md` | Qué cubre la biblia (capítulos y su huella), fecha de la última actualización, resumen de la novela en diez líneas, y el índice de los demás ficheros. |
+| `00-indice.md` | Qué cubre la biblia (documentos absorbidos y cuándo; las huellas van en `huellas.json`), fecha de la última actualización, resumen de la novela en diez líneas, y el índice de los demás ficheros. |
 | `personajes.md` | Una ficha por personaje: nombre exacto y variantes, edad por fecha, físico, voz y registro, parentescos, qué quiere, qué sabe y desde cuándo, objetos propios, apariciones por capítulo. |
 | `cronologia.md` | Época y marco histórico, línea temporal con fechas absolutas y relativas, duración de cada capítulo, saltos, edades derivadas. |
 | `lugares.md` | Geografía de la novela: lugares, su disposición interna, distancias y tiempos de viaje, qué se ve desde dónde. |
@@ -49,7 +49,7 @@ Write the bible in the author's language (Spanish by default). This SKILL.md is 
 
 ## Workflow
 
-1. **Load the config**: `pubia.json` (`scrivener_sync`, `biblia`, novel title, era). If missing, run `pubia setup`.
+1. **Load the config**: `pubia.json` (`scrivener_sync`, novel title, `epocas`, `variedad`). If missing, run `pubia setup`.
 2. **Read `biblia/00-indice.md`** if it exists: what the bible covers and its summary.
 3. **Extract the text** with the reader of `pubia-revisa` (same script, same canonical form), then ask the bible what it is missing:
    ```

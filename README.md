@@ -43,7 +43,7 @@ flowchart TD
     R["pubia revisa<br/>nueve pasadas"]
     I["Investigación con fuentes<br/>primero fecha la escena"]
     A["anota_docx.py"]
-    X["cap-12-v1.docx<br/>rojo en línea, comentarios de Word<br/>e impresión como lector"]
+    X["cap-12-vN.docx<br/>rojo en línea, azul y violeta al margen<br/>e impresión como lector"]
     C["Corriges a mano en Scrivener"]
     BI["pubia biblia"]
     B["biblia/<br/>personajes · cronología · lugares · tramas<br/>léxico · investigación · decisiones"]
@@ -62,6 +62,7 @@ flowchart TD
     C -->|"tecleas tú las correcciones"| S
     C --> DE
     DE -->|"lo rechazado no vuelve a marcarse"| B
+    DE -->|"siguiente ronda, sin límite:<br/>lo que tocaste, como texto nuevo"| R
 
     classDef tuyo stroke-width:3px
     classDef memoria stroke:#1F4E79,stroke-width:2px
@@ -89,7 +90,7 @@ pubia continuidad    ->  auditoría de toda la novela: cronología, quién sabe 
 | `pubia-biblia` | `pubia biblia` | Construye y mantiene `biblia/`: la memoria de la novela (personajes, cronología, lugares, tramas, léxico, decisiones). Incremental por huella de cada documento. |
 | `pubia-revisa` | `pubia revisa cap 12` | El corrector. Nueve pasadas (variedad y tratamiento, ortografía, puntuación, gramática con preposiciones y conjunciones, continuidad, historia investigada con fuentes, narrativa, lectura en voz alta, reiteración y sobreexplicación), un `.docx` de sugerencias y la impresión como lector. |
 | `pubia-continuidad` | `pubia continuidad` | Auditoría transversal de la obra completa. Informe en Markdown, priorizado, con citas. |
-| `pubia-decisiones` | `pubia decisiones cap 12` | Cierra el ciclo: registra lo que el autor rechazó para no volver a marcarlo. |
+| `pubia-decisiones` | `pubia decisiones cap 12` | Cierra cada ronda: registra lo que el autor rechazó para no volver a marcarlo y absorbe en la biblia el capítulo ya corregido. |
 
 ## Instalación
 
@@ -123,7 +124,16 @@ cd ~/novelas/Almenara          # la carpeta de trabajo de la novela, no este rep
 pubia setup                    # pregunta la ruta de sincronización y crea la estructura
 pubia biblia                   # lee lo que ya está escrito y construye la memoria
 pubia revisa cap 12            # primera revisión
+# corriges en Scrivener, sincronizas
+pubia decisiones cap 12        # cierra la v1: qué aceptaste, qué rechazaste
+pubia revisa cap 12            # v2: el capítulo entero otra vez, y con lupa lo que tocaste
 ```
+
+No hay número máximo de revisiones: v2, v3, v12, las que pida el capítulo. Cada ronda guarda
+su propio texto de partida, compara con la anterior párrafo a párrafo y revisa como texto nuevo
+lo que corregiste, que es donde suele aparecer el error siguiente. Lo que rechazaste no vuelve
+en ninguna ronda; lo que sigue sin resolver vuelve con su número de la ronda en que salió
+(`previa: v1#7`). Un capítulo queda limpio cuando una ronda no deja nada en rojo ni en azul.
 
 Estructura que queda en la carpeta de la novela:
 
@@ -135,7 +145,7 @@ biblia/                         la memoria: Markdown, versionable, editable a ma
   decisiones.md contradicciones.md
 revisiones/
   cap-12/
-    cap-12.fuente.json          texto canónico extraído del manuscrito
+    cap-12-v1.fuente.json       texto canónico extraído del manuscrito (uno por revisión)
     cap-12-v1.marcas.json       lo que se marca y por qué
     cap-12-v1.impresion.md      la impresión como lector (va dentro del .docx)
     cap-12-v1.docx              el entregable
@@ -166,11 +176,13 @@ revisiones/
   fechar, el corrector pregunta en vez de afirmar. Lo verificado puede compartirse entre
   novelas de la misma época con `investigacion_compartida`.
 - **Lo rechazado no vuelve.** `biblia/decisiones.md` es una entrada obligatoria del
-  corrector.
+  corrector, en todas las rondas.
+- **Revisiones sin límite, bien atadas.** Cada `vN` guarda el texto sobre el que se hizo;
+  la siguiente sabe qué párrafos tocaste y lo pendiente vuelve con su origen (`v1#7`).
 
 ## Cómo funciona por dentro
 
-Dos scripts deterministas, para que el modelo decida *qué* marcar y no *cómo* pintarlo:
+Scripts deterministas, para que el modelo decida *qué* marcar y no *cómo* pintarlo ni qué ha cambiado:
 
 - `leer_manuscrito.py` — lee `.rtf` (Scrivener), `.txt` y `.md`, de un fichero o de la
   carpeta de sincronización completa (respeta el orden del binder, ignora `Notes/` y
@@ -188,7 +200,15 @@ Dos scripts deterministas, para que el modelo decida *qué* marcar y no *cómo* 
   nada y dice cuál falla. Opciones:
   `--comentarios margen|inline|ambos` (el modo `inline` reproduce el formato
   `COMENTARIO #n — sobre «frase exacta»: explicación` en cursiva dentro del cuerpo, azul o
-  violeta según el nivel) y `--tipografia` / `--cuerpo`, por defecto Times New Roman 11.
+  violeta según el nivel), `--tipografia` / `--cuerpo` (por defecto Times New Roman 11) y
+  `--sin-numeros` (por defecto, cada párrafo lleva su número gris en el margen).
+- `comparar_versiones.py` — empareja los párrafos de dos rondas de un capítulo y dice cuáles
+  modificó, añadió o borró el autor (o `SIN CAMBIOS`, si no ha sincronizado).
+- `leer_decisiones.py` — cruza las marcas de una ronda con la columna *Decisión*, con lo
+  dicho en el chat y con el manuscrito corregido; toma del sidecar el texto de esa ronda y
+  se niega a deducir contra otro.
+- `estado_biblia.py` — qué documentos le faltan a la biblia (nuevos o cambiados), por la
+  huella de cada uno, y cuánto pesan.
 
 El formato de las marcas está documentado en
 `plugins/pubia/skills/pubia-revisa/references/formato-marcas.md`, y los criterios de
@@ -241,14 +261,15 @@ Los mismos scripts se pueden lanzar en local:
 python3 .github/scripts/check_manifests.py   # marketplace.json y plugin.json coherentes
 python3 .github/scripts/check_skills.py      # frontmatter de los 5 skills, con el límite de 1024
 python3 .github/scripts/check_rutas.py       # las rutas que los skills nombran resuelven
-python3 .github/scripts/check_pipeline.py    # extremo a extremo de los 3 scripts (necesita las deps)
+python3 .github/scripts/check_pipeline.py    # extremo a extremo de los 5 scripts (necesita las deps)
 python3 .github/scripts/check_html.py        # cierre y SVG de los HTML de docs/
 python3 .github/scripts/check_mojibake.py    # codificación y caracteres invisibles
 ```
 
 El de pipeline es el que importa: monta un capítulo de prueba en un directorio temporal,
 genera el `.docx`, comprueba que lleva comentarios OOXML reales, que el rojo tachado
-aparece y que las viñetas de la impresión como lector se renderizan, y además verifica
+aparece, el violeta punteado, los números de párrafo y las viñetas de la impresión como
+lector, la deducción de decisiones entre rondas y la comparación de versiones, y además verifica
 que el generador **se niega** a trabajar con un anclaje que no resuelve, con dos
 correcciones solapadas o con una preferencia de estilo marcada en rojo.
 
@@ -257,7 +278,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.3 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.3.5 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -269,7 +290,11 @@ lee además de escribirse; y el contexto se carga a la medida de la pregunta, co
 novelas largas por tramos. La 0.3.1 mantiene la biblia al día sola: antes de revisar un
 capítulo absorbe lo anterior que falte (y pregunta si es mucho), al cerrar las decisiones
 absorbe el capítulo ya corregido, y una revisión nueva no repite las sugerencias que ya
-descartaste.
+descartaste. La 0.3.2 da pasada propia a la puntuación, las preposiciones y las
+conjunciones; la 0.3.3 señala, todas, la reiteración narrativa y la sobreexplicación; la
+0.3.4 numera los párrafos al margen del `.docx`; y la 0.3.5 hace las revisiones ilimitadas y
+encadenadas: cada ronda guarda su texto, compara con la anterior y revisa como nuevo lo que
+corregiste.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

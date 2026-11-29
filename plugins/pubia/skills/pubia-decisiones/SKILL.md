@@ -3,7 +3,7 @@ name: pubia-decisiones
 description: PUBIA skill. Closes the loop of a revision via the command `pubia decisiones`: finds out which suggestions the author accepted and which they rejected, and records the rejections in biblia/decisiones.md so the corrector never marks them again. It reads the Decision column of the revision .docx if the author filled it in in Word, and/or re-extracts the manuscript after the manual corrections and deduces mark by mark whether the original text is still there or the proposal already made it in. The author can also just say it in chat ("rechazo la 2 y la 3"). Rejections become permanent rules, with their reason, so that recurring decisions about voice and style stop being re-litigated on every pass. Use when the user says "pubia decisiones", "ya he corregido el capitulo", "rechazo estas sugerencias", "apunta que esto no se toca", "esto es intencionado", or similar.
 metadata:
   author: Julio Fernández
-  version: "0.3.1"
+  version: "0.3.5"
 ---
 
 # pubia-decisiones (PUBIA)
@@ -44,7 +44,6 @@ uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/leer_manuscrito.py \
 uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-decisiones/scripts/leer_decisiones.py \
   --resueltas revisiones/cap-12/cap-12-v1.resueltas.json \
   --docx revisiones/cap-12/cap-12-v1.docx \
-  --fuente revisiones/cap-12/cap-12.fuente.json \
   --nueva-fuente revisiones/cap-12/cap-12.fuente-corregida.json \
   --decision "2=no" --decision "3=no, es la voz de Marta" \
   --salida revisiones/cap-12/cap-12-v1.decisiones.json
@@ -52,7 +51,9 @@ uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-decisiones/scripts/leer_decisiones.py 
 
 Drop the options you do not have (`--docx` if the column is empty, the re-extraction if the author has not corrected yet), but keep `--resueltas` and `--salida`.
 
-`--resueltas` is the sidecar that `anota_docx.py` wrote next to the `.docx`; it carries the `#n` numbering the author sees, so never renumber by hand.
+`--resueltas` is the sidecar that `anota_docx.py` wrote next to the `.docx`; it carries the `#n` numbering the author sees, so never renumber by hand. It also points to the source that revision was built on (`<id>-vN.fuente.json`) and its fingerprint: the script compares against that text and refuses if it has changed, so there is no `--fuente` to get wrong. Pass `--fuente` only for a revision older than 0.3.5, whose source was `<id>.fuente.json`.
+
+**Every round closes the same way.** There is no last revision: v1, v2, v7 each get their own `decisiones.json`, written against their own sidecar. Close the one the author just worked through (the latest, unless they name another); an earlier one left open can still be closed later, since its source is kept.
 
 **The inferred column is a hint, not a verdict.** It compares text, so it gets things wrong in predictable ways: a correction whose anchor also appears elsewhere in the chapter, a comment the author addressed by rewriting the whole paragraph, a rewrite that solves the problem another way. Where the author's own note and the inference disagree, the author wins. Where there is only an inference and it matters, ask.
 

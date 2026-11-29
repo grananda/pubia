@@ -1,16 +1,16 @@
 ---
 name: pubia-revisa
-description: PUBIA skill. Conservative review of a novel chapter via the command `pubia revisa`, delivering a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, cross-checks it against the novel bible and emits a Word document in three tiers: red inline only for crucial objective errors (spelling, grammar, gender and number agreement, dialogue dashes, tratamiento, established names); blue margin comments for what demands a stop (continuity, verified historical inaccuracy, real ambiguity, narrative logic); violet optional suggestions the author may take or leave (cacophony, close repetition, clumsy wording, rhythm, a better-sounding word). It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "pubia revisa", or similar.
+description: PUBIA skill. Conservative review of a novel chapter via `pubia revisa`: a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, checks it against the novel bible and marks in three tiers: red inline only for crucial objective errors (spelling, grammar, gender and number agreement, dialogue dashes, tratamiento, established names); blue comments for what demands a stop (continuity, verified inaccuracy, real ambiguity, narrative logic); violet optional suggestions (cacophony, close repetition, wording, rhythm, a better word, retold ideas, over-explanation). Unlimited rounds, each re-checking what the author rewrote. It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "pubia revisa", or similar.
 metadata:
   author: Julio Fernández
-  version: "0.3.4"
+  version: "0.3.5"
 ---
 
 # pubia-revisa (PUBIA)
 
 Use this skill when the author has written or rewritten text in Scrivener and wants it reviewed, or when they invoke:
 
-- `pubia revisa` (review what changed since the last revision)
+- `pubia revisa` (a new round of the chapter revised most recently; if the author has written other chapters since, ask which one)
 - `pubia revisa cap 12` / `pubia revisa 07-El-cafetal` (a chapter or document by name)
 - `pubia revisa escena "el cafetal"` (a scene)
 - `pubia revisa todo` (the whole draft; warn about size first)
@@ -51,25 +51,31 @@ The full doctrine is in `references/criterios-correccion.md`. **Read it before e
     --manuscrito biblia/.cache/manuscrito.json --huellas biblia/huellas.json --antes-de "<cap>"
   ```
   `AL DIA`: go on. `ACTUALIZAR`: absorb those documents following the `pubia-biblia` workflow (`${CLAUDE_PLUGIN_ROOT}/skills/pubia-biblia/SKILL.md`), record them with `--marcar`, and tell the author in one line which ones. `PREGUNTAR`: too much to absorb silently -- ask, with the numbers it printed; if the author declines, review anyway and say in the report which chapters continuity was not checked against. **Never absorb the chapter under review here**: `--antes-de` leaves it out on purpose, because it still carries errors the author has not decided on. `pubia decisiones` absorbs it once corrected.
-- **Read what the previous revisions of this chapter already settled.** If `revisiones/<id>/` holds earlier versions, read each `<id>-vK.decisiones.json` (`pubia decisiones` writes them). If the latest one has none, the author has not closed it: say so and offer `pubia decisiones` first, since a review on top of an open one re-marks what the author already turned down. If they would rather go on, infer the state yourself without recording anything. Do it **before step 2**, which regenerates `<id>.fuente.json` -- the text vK was built on, and what the comparison needs:
-  ```
-  uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/leer_manuscrito.py \
-    --config pubia.json --filtro "<cap>" --salida revisiones/<id>/<id>.fuente-corregida.json
-  uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-decisiones/scripts/leer_decisiones.py \
-    --resueltas revisiones/<id>/<id>-vK.resueltas.json --fuente revisiones/<id>/<id>.fuente.json \
-    --nueva-fuente revisiones/<id>/<id>.fuente-corregida.json
-  ```
-  Then, in this review: **do not repeat a violet suggestion marked `descartada` or `rechazada`** while its passage is unchanged (same `buscar` still in the text) -- the author already saw it and left it. Anything rejected is in `decisiones.md` and is never re-marked. A red error still in the text with no recorded decision is marked again, with `nota` saying it was already marked in vK, so the author can reject it for good.
+- **Read what the previous revisions of this chapter already settled.** If `revisiones/<id>/` holds earlier versions, read **every** `<id>-vK.decisiones.json` (`pubia decisiones` writes them): what was rejected or discarded in v1 still holds in v7. If the latest revision has none, the author has not closed it: say so and offer `pubia decisiones` first, since a review on top of an open one re-marks what the author already turned down. If they would rather go on, infer its state in step 2 without recording anything. The rules for what comes back and what does not are in *Every round, as many as it takes*.
 - `lexico-y-estilo.md` lists the oral and dialect forms that are canon. They are not errors. `decisiones.md` lists what the author already rejected: re-marking it is the fastest way to make this tool useless.
 
 ### 2. Extract the canonical text of the chapter
+
+`N` is the next revision number: one more than the highest `vK` in `revisiones/<id>/` (compare numerically: `v10` comes after `v9`), or `1`. Each revision keeps **its own** source, written once and never regenerated, so any later round can be compared with it:
 
 ```
 uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/leer_manuscrito.py \
   --config pubia.json --filtro "<cap>" \
   --titulo "Capitulo 7 - El cafetal" \
-  --salida revisiones/cap-07/cap-07.fuente.json
+  --salida revisiones/cap-07/cap-07-vN.fuente.json
 ```
+
+If there is a previous revision vK, compare right away and, if vK was left open, infer what happened to its marks:
+
+```
+uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/comparar_versiones.py \
+  --antes revisiones/<id>/<id>-vK.fuente.json --despues revisiones/<id>/<id>-vN.fuente.json \
+  --salida revisiones/<id>/<id>-vN.cambios.json
+uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-decisiones/scripts/leer_decisiones.py \
+  --resueltas revisiones/<id>/<id>-vK.resueltas.json --nueva-fuente revisiones/<id>/<id>-vN.fuente.json
+```
+
+`leer_decisiones` finds vK's own source through the sidecar and refuses to deduce against any other text. (Revisions made before 0.3.5 kept a single `<id>.fuente.json`: use it as `--antes` for that vK; `leer_decisiones` still accepts it if its fingerprint matches, and says so if it was overwritten.) If `comparar_versiones` says `SIN CAMBIOS`, the author most likely has not synced Scrivener: say so and stop, unless they ask for the review anyway.
 
 `--filtro` picks the chapter. A bare number (`--filtro 7`) matches the binder's numeric prefix exactly, so `7` never pulls in `17` or `70`; prefer it. Text matches as a substring of the path inside the sync folder, and a number at its edge is not extended (`cap 1` does not match `cap 12`). A chapter split into several scene documents is fine as long as the filter catches all of them and nothing else. **Check the document list the script prints before going on**: if it caught a document that is not this chapter, or missed one, fix the filter. `--config pubia.json` supplies the sync folder (`scrivener_sync`, given once in `pubia setup`: never ask for it again) and `modo_parrafos`; if the script says `Draft/` is missing, the author has not synced from Scrivener yet. Read the resulting JSON: those numbered paragraphs are the only text you may annotate. **Never retype the prose** -- the `.docx` body is built from this file, so the author's text cannot be altered by accident.
 
@@ -124,29 +130,50 @@ It may cover the chapter's function in the story, pace, tension, emotional impac
 
 ```
 uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/anota_docx.py \
-  --fuente   revisiones/cap-07/cap-07.fuente.json \
+  --fuente   revisiones/cap-07/cap-07-v1.fuente.json \
   --marcas   revisiones/cap-07/cap-07-v1.marcas.json \
   --impresion revisiones/cap-07/cap-07-v1.impresion.md \
   --salida   revisiones/cap-07/cap-07-v1.docx \
   --resumen  revisiones/cap-07/cap-07-v1.resumen.md
 ```
 
-Options: `--comentarios margen` (default: real Word comments), `inline` (italic notes in the body, in the colour of their tier, citing the exact phrase) or `ambos`; `--tipografia` and `--cuerpo` (default Times New Roman 11). Honour `comentarios` and `tipografia` from `pubia.json` when present.
+Options: `--comentarios margen` (default: real Word comments), `inline` (italic notes in the body, in the colour of their tier, citing the exact phrase) or `ambos`; `--tipografia` and `--cuerpo` (default Times New Roman 11). Honour `comentarios`, `tipografia` and `cuerpo` from `pubia.json` when present (copy `revisor` into the marks' `meta`: it signs the comments).
 
 The script is strict on purpose: if an anchor does not resolve, two corrections overlap or a mark's category does not belong to its tier, it writes nothing and names the offending mark. Fix the JSON and run again; do not reach for `--tolerante` to silence it. (`--tolerante` exists for a human in a hurry: it drops only the failing marks and lists them, and the report must say which ones were dropped.)
 
-Version with `vN`: never overwrite a previous revision of the same chapter.
+Version with `vN`: never overwrite a previous revision of the same chapter, nor its source.
 
 ### 8. Report back
 
-Short and useful: which chapters you absorbed into the bible before reviewing (if any), how many suggestions you left out because the author had already discarded them, where the `.docx` is, how many red corrections, blue comments and violet suggestions (with reiterations and over-explanations counted apart, since the author reviews them as a block), the three or four findings that actually matter, what the bible should absorb (offer `pubia biblia`), and any contradiction you could not settle (offer `pubia continuidad`). Do not paste the mark list into chat; that is what the document is for.
+Short and useful: in a round after the first, what came back and what is new (see below), and whether the chapter is clean; which chapters you absorbed into the bible before reviewing (if any), how many suggestions you left out because the author had already discarded them, where the `.docx` is, how many red corrections, blue comments and violet suggestions (with reiterations and over-explanations counted apart, since the author reviews them as a block), the three or four findings that actually matter, what the bible should absorb (offer `pubia biblia`), and any contradiction you could not settle (offer `pubia continuidad`). Do not paste the mark list into chat; that is what the document is for.
+
+## Every round, as many as it takes
+
+There is **no limit on revisions**. The author corrects, syncs, asks again, and each round is a full review: v2, v3, v12, as many as the chapter needs. Never answer "this chapter was already reviewed", and never review only the old marks: a round reviews the chapter as it is now.
+
+The paragraphs the author touched are where the next errors are. A correction often leaves a new one behind -- a fixed word that no longer agrees with the rest of the sentence, a rewritten clause that repeats a word from the line before, a leftover comma, a dash out of place, a new sentence that contradicts something in the bible. Take `modificados` and `nuevos` from `<id>-vN.cambios.json` and run **every pass** over them as over text you have never seen, before the rest of the chapter. Mark what you find there without hedging: it is new, so it has no decision yet. Count them apart in the report ("n new after the corrections to vK").
+
+For what was already marked, mark by mark against the inference of step 2 and the decisions of every earlier round:
+
+| What happened in vK | In vN |
+|---|---|
+| Rejected (red, blue or violet), or in `decisiones.md` | Never again, not in any later round. |
+| Violet `descartada` (left as it was) | Not again while the passage is unchanged. If the author rewrites it, it is new text and is judged afresh. |
+| Red still in the text, no decision | Marked again, with `previa: "vK#n"` and `nota` saying it was already marked in vK, so the author can fix it or reject it for good. |
+| Blue `sin cambios`, no decision | Raised again only if it still matters, with `previa`; a comment the author read and left is close to a rejection: ask instead of repeating it a third time. |
+| Accepted or `aceptada` | Check that the change did not break what is around it (that is the paragraph's `modificado`). |
+| `reescrita` or `atendida` | The new wording is new text: check it solves what was raised. If it does not, a new mark with `previa`. |
+
+`previa` (optional in any mark, `"vK#n"`) carries the thread from round to round: it goes into the sidecar and into `decisiones.json`, so a mark that keeps coming back can be followed to where it started.
+
+A chapter is **clean** when a round leaves nothing red and nothing blue pending. Say so -- that is the author's signal that it can stop -- but if they ask for another round, do it as fully as the first.
 
 ## Scope the work to the question
 
 Context is finite, and a bigger context does not make a better review: what matters gets diluted. Load what the question needs, and no more -- but never skip what the question depends on.
 
 - **A full chapter review** needs the whole chapter text (that is the job) and the bible entries it touches, not the whole bible.
-- **A targeted question** -- one paragraph, one sentence, "does this fit with chapter 4?", "is *parquear* OK in 1890?" -- needs only that span, and only the bible entries or research the question names. Extract with `--filtro` the one document, answer in chat, and skip the seven passes and the `.docx` unless the author asks for them. If the answer reveals a rejection or a canon fact, record it as usual.
+- **A targeted question** -- one paragraph, one sentence, "does this fit with chapter 4?", "is *parquear* OK in 1890?" -- needs only that span, and only the bible entries or research the question names. Extract with `--filtro` the one document, answer in chat, and skip the nine passes and the `.docx` unless the author asks for them. If the answer reveals a rejection or a canon fact, record it as usual.
 - **When unsure whether something is relevant, grep before reading.** Searching the bible for a name costs little; reading all of `personajes.md` to check one eye colour costs a lot.
 - **Do not trim what the verdict depends on.** If a continuity doubt needs an earlier chapter, extract that chapter (or the paragraphs involved) and quote it; asserting a contradiction from memory or from a partial read is worse than not asserting it.
 
