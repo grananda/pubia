@@ -76,6 +76,7 @@ dice **dónde** y **qué** anotar.
 | `categoria` | sí | Ver taxonomía. Sale en el comentario y en la tabla resumen. |
 | `nota` | sí en `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una sugerencia **es** el comentario. |
 | `texto` | sí en `comentario` | El comentario. Es lo que leerá el autor en el margen de Word. |
+| `previa` | no | Si la marca vuelve de una ronda anterior, cuál: `"v1#7"`. No se pinta; pasa al sidecar y a `decisiones.json` para seguir el hilo entre rondas. |
 
 ## Taxonomía
 
@@ -151,11 +152,15 @@ separadores no se numeran. `--sin-numeros` los quita.
 ```
 revisiones/
   cap-12/
-    cap-12.fuente.json        <- texto canónico extraído (se regenera)
+    cap-12-v1.fuente.json     <- texto canónico sobre el que se hizo la v1 (no se regenera)
     cap-12-v1.marcas.json     <- esta pasada
     cap-12-v1.docx            <- entregable para el autor
     cap-12-v1.impresion.md    <- impresión como lector (entra en el .docx)
     cap-12-v1.resumen.md      <- tabla de marcas en texto, para pubia-decisiones
     cap-12-v1.resueltas.json  <- marcas ancladas y numeradas (lo lee pubia-decisiones)
+    cap-12-v1.decisiones.json <- qué hizo el autor con cada marca (pubia-decisiones)
+    cap-12-v2.fuente.json     <- el capítulo ya corregido, extraído para la v2
+    cap-12-v2.cambios.json    <- qué párrafos tocó el autor desde la v1
     cap-12-v2.marcas.json     <- la siguiente pasada, sin tocar la v1
+    …                         <- y así sin límite: v3, v4…
 ```

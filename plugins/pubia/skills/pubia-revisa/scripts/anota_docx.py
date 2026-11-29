@@ -204,6 +204,7 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
             "propuesta": bruta.get("propuesta", ""),
             "nota": bruta.get("nota", ""),
             "texto": bruta.get("texto", ""),
+            "previa": str(bruta.get("previa", "")).strip(),
         })
 
     if errores and not tolerante:
@@ -712,7 +713,8 @@ def main() -> int:
                  "fuente": args.fuente,
                  "sha256_fuente": fuente["meta"].get("sha256", "")},
         "marcas": [{k: m[k] for k in ("n", "parrafo", "tipo", "categoria", "inicio", "fin",
-                                      "buscar", "propuesta", "nota", "texto")} for m in resueltas],
+                                      "buscar", "propuesta", "nota", "texto", "previa")}
+                   for m in resueltas],
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     total = sum(len(g) for g in agrupadas.values())

@@ -116,7 +116,8 @@ def main() -> int:
     ap.add_argument("--resueltas", required=True,
                     help="JSON *.resueltas.json que genero anota_docx.py junto al .docx")
     ap.add_argument("--docx", help=".docx de la revision, si el autor relleno la columna Decision")
-    ap.add_argument("--fuente", help="JSON de fuente con el que se genero la revision")
+    ap.add_argument("--fuente", help="JSON de fuente con el que se genero la revision "
+                                     "(por defecto, el que apunta el sidecar; se comprueba su huella)")
     ap.add_argument("--nueva-fuente", help="JSON de fuente re-extraido tras las correcciones manuales")
     ap.add_argument("--decision", action="append", default=[], metavar="N=VALOR",
                     help="Decision dicha por el autor en el chat, p. ej. '3=no, es la voz de Marta'. "
@@ -147,10 +148,23 @@ def main() -> int:
 
     antes = despues = ""
     if args.nueva_fuente:
-        if not args.fuente:
-            print("ERROR: --nueva-fuente necesita tambien --fuente", file=sys.stderr)
+        # La fuente de la revision es la que anota_docx dejo apuntada en el
+        # sidecar: asi no hay que adivinarla, por muchas rondas que haya.
+        meta = marcas_json.get("meta", {})
+        ruta_fuente = args.fuente or meta.get("fuente")
+        if not ruta_fuente or not Path(ruta_fuente).expanduser().exists():
+            print("ERROR: no encuentro la fuente sobre la que se hizo esta revision "
+                  f"({ruta_fuente or 'el sidecar no la apunta'}); pasala con --fuente.", file=sys.stderr)
             return 2
-        antes = texto_completo(json.loads(Path(args.fuente).read_text(encoding="utf-8")))
+        fuente_rev = json.loads(Path(ruta_fuente).expanduser().read_text(encoding="utf-8"))
+        # Deducir contra otro texto daria decisiones falsas sin avisar.
+        esperada = meta.get("sha256_fuente")
+        if esperada and fuente_rev.get("meta", {}).get("sha256") != esperada:
+            print(f"ERROR: {ruta_fuente} no es el texto sobre el que se hizo esta revision (la huella "
+                  "no coincide: se ha regenerado). Pasa con --fuente la fuente de esa version "
+                  "(<id>-vN.fuente.json), o decide sin --nueva-fuente.", file=sys.stderr)
+            return 2
+        antes = texto_completo(fuente_rev)
         despues = texto_completo(json.loads(Path(args.nueva_fuente).read_text(encoding="utf-8")))
 
     filas = []
@@ -169,6 +183,8 @@ def main() -> int:
             "propuesta": marca.get("propuesta", ""),
             # Una sugerencia lleva su motivo en "nota", no en "texto".
             "comentario": marca.get("texto") or marca.get("nota", ""),
+            # Si la marca repite una de una ronda anterior, cual (p. ej. "v1#7").
+            "previa": marca.get("previa", ""),
             "decision_autor": decision,
             "nota_autor": nota_autor,
             "decision_inferida": inferida,

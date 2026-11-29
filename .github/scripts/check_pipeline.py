@@ -21,6 +21,7 @@ LEER = SK / "pubia-revisa" / "scripts" / "leer_manuscrito.py"
 ANOTA = SK / "pubia-revisa" / "scripts" / "anota_docx.py"
 DECIDE = SK / "pubia-decisiones" / "scripts" / "leer_decisiones.py"
 ESTADO = SK / "pubia-biblia" / "scripts" / "estado_biblia.py"
+COMPARA = SK / "pubia-revisa" / "scripts" / "comparar_versiones.py"
 
 CAPITULO = """# Capitulo 7 - El cafetal
 
@@ -99,7 +100,7 @@ with tempfile.TemporaryDirectory() as tmp:
          "propuesta": "¿Ustedes saben lo que paso anoche?", "categoria": "tratamiento",
          "nota": "La variedad de la novela pide ustedes."},
         {"parrafo": 4, "tipo": "correccion", "buscar": "habia dio", "propuesta": "habia dado",
-         "categoria": "verbo"},
+         "categoria": "verbo", "previa": "v0#9"},
         {"parrafo": 4, "tipo": "supresion", "buscar": "los ", "ocurrencia": 2,
          "categoria": "omision", "nota": "Articulo duplicado."},
         {"parrafo": 2, "tipo": "comentario", "buscar": "cafe quemao", "categoria": "continuidad",
@@ -419,6 +420,54 @@ with tempfile.TemporaryDirectory() as tmp:
                 fallos.append("decisiones: --decision acepta una marca que no existe")
             else:
                 hechas.append("decisiones dichas en el chat: entran en el JSON y se validan")
+
+            # Rondas sin limite: la fuente de la revision sale del sidecar, se
+            # comprueba su huella y el hilo `previa` llega a decisiones.json.
+            r = corre([str(DECIDE), "--resueltas", str(sidecar), "--nueva-fuente", str(nueva),
+                       "--salida", str(t / "dec-sin-fuente.json")])
+            filas = (json.loads((t / "dec-sin-fuente.json").read_text(encoding="utf-8"))["decisiones"]
+                     if r.returncode == 0 else [])
+            if {d["n"]: d["decision_inferida"] for d in filas} != dec:
+                fallos.append(f"decisiones: sin --fuente no toma la del sidecar\n{r.stderr}")
+            elif next((d["previa"] for d in filas if d["n"] == 5), "") != "v0#9":
+                fallos.append("decisiones: el hilo 'previa' no llega a decisiones.json")
+            else:
+                hechas.append("decisiones: fuente de la revision tomada del sidecar e hilo 'previa'")
+            pisada = t / "pisada.json"
+            pisada.write_text(nueva.read_text(encoding="utf-8"), encoding="utf-8")
+            espera_fallo("decisiones contra una fuente regenerada (otra huella)",
+                         [str(DECIDE), "--resueltas", str(sidecar), "--fuente", str(pisada),
+                          "--nueva-fuente", str(nueva), "--salida", str(t / "dec-pisada.json")],
+                         "huella", t / "dec-pisada.json")
+
+    # Que parrafos toco el autor entre dos rondas: modificado, nuevo, eliminado.
+    if fuente.exists() and nueva.exists():
+        r = corre([str(COMPARA), "--antes", str(fuente), "--despues", str(fuente)])
+        sin = r.returncode == 0 and r.stdout.strip().splitlines()[-1].startswith("SIN CAMBIOS")
+        v3 = json.loads(nueva.read_text(encoding="utf-8"))
+        ps = v3["parrafos"]
+        # v3: se borra el parrafo 3 (dialogo) y se anade uno nuevo al final.
+        ps = [p for p in ps if p["id"] != 3] + [{"id": 0, "documento": "x", "tipo": "narracion",
+                                                 "palabras": 3, "texto": "Amanecio sin lluvia."}]
+        for k, p in enumerate(ps, start=1):
+            p["id"] = k
+        v3["parrafos"] = ps
+        (t / "v3.json").write_text(json.dumps(v3, ensure_ascii=False), encoding="utf-8")
+        r1 = corre([str(COMPARA), "--antes", str(fuente), "--despues", str(nueva),
+                    "--salida", str(t / "c2.json")])
+        r2 = corre([str(COMPARA), "--antes", str(nueva), "--despues", str(t / "v3.json"),
+                    "--salida", str(t / "c3.json")])
+        c2 = json.loads((t / "c2.json").read_text(encoding="utf-8")) if r1.returncode == 0 else {}
+        c3 = json.loads((t / "c3.json").read_text(encoding="utf-8")) if r2.returncode == 0 else {}
+        if not sin:
+            fallos.append(f"comparar: dos textos identicos no dan SIN CAMBIOS\n{r.stdout}{r.stderr}")
+        # (la v1 incluia tambien 08-La-carta; la re-extraccion, solo el 07)
+        elif (c2.get("modificados"), c2.get("nuevos"), c2.get("eliminados")) != ([4], [], [5]):
+            fallos.append(f"comparar: la correccion del parrafo 4 no se detecta ({c2})\n{r1.stderr}")
+        elif (c3.get("modificados"), c3.get("nuevos"), c3.get("eliminados")) != ([], [4], [3]):
+            fallos.append(f"comparar: parrafo nuevo o eliminado mal detectado ({c3})\n{r2.stderr}")
+        else:
+            hechas.append("comparar versiones: sin cambios, modificado, nuevo y eliminado entre rondas")
 
 if fallos:
     print("El pipeline tiene problemas:", file=sys.stderr)

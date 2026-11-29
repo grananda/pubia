@@ -123,7 +123,16 @@ cd ~/novelas/Almenara          # la carpeta de trabajo de la novela, no este rep
 pubia setup                    # pregunta la ruta de sincronización y crea la estructura
 pubia biblia                   # lee lo que ya está escrito y construye la memoria
 pubia revisa cap 12            # primera revisión
+# corriges en Scrivener, sincronizas
+pubia decisiones cap 12        # cierra la v1: qué aceptaste, qué rechazaste
+pubia revisa cap 12            # v2: el capítulo entero otra vez, y con lupa lo que tocaste
 ```
+
+No hay número máximo de revisiones: v2, v3, v12, las que pida el capítulo. Cada ronda guarda
+su propio texto de partida, compara con la anterior párrafo a párrafo y revisa como texto nuevo
+lo que corregiste, que es donde suele aparecer el error siguiente. Lo que rechazaste no vuelve
+en ninguna ronda; lo que sigue sin resolver vuelve con su número de la ronda en que salió
+(`previa: v1#7`). Un capítulo queda limpio cuando una ronda no deja nada en rojo ni en azul.
 
 Estructura que queda en la carpeta de la novela:
 
@@ -135,7 +144,7 @@ biblia/                         la memoria: Markdown, versionable, editable a ma
   decisiones.md contradicciones.md
 revisiones/
   cap-12/
-    cap-12.fuente.json          texto canónico extraído del manuscrito
+    cap-12-v1.fuente.json       texto canónico extraído del manuscrito (uno por revisión)
     cap-12-v1.marcas.json       lo que se marca y por qué
     cap-12-v1.impresion.md      la impresión como lector (va dentro del .docx)
     cap-12-v1.docx              el entregable
