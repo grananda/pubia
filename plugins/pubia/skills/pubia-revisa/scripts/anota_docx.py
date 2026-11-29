@@ -486,8 +486,8 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
         (", observaciones que merecen que te detengas: continuidad, verosimilitud histórica comprobada, "
          "ambigüedad real, lógica narrativa, caracterización. ", None, False),
         ("En violeta", VIOLETA, True),
-        (", sugerencias opcionales: cacofonías, repeticiones cercanas, redacción, ritmo y la palabra que "
-         "podría sonar mejor. El fragmento va subrayado en punteado y la propuesta, si la hay, entre "
+        (", sugerencias opcionales: cacofonías, repeticiones cercanas, redacción, ritmo, la palabra que "
+         "podría sonar mejor, ideas que ya se contaron y explicaciones de más. El fragmento va subrayado en punteado y la propuesta, si la hay, entre "
          "corchetes; puedes tomarla o dejarla. Cada marca lleva un número que coincide con la tabla final. "
          "El número gris del margen izquierdo es el del párrafo (columna «Párr.» de la tabla).",
          None, False),

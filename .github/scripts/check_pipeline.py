@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba de extremo a extremo de los tres scripts del plugin.
+"""Prueba de extremo a extremo de los scripts del plugin.
 
 Lo que de verdad se puede romper en este repo no es un manifiesto: es que un
 anclaje deje de resolver, que el sidecar de marcas resueltas cambie de forma o

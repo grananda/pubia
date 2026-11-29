@@ -5,17 +5,19 @@
 # ///
 """Cierra el ciclo de una revision: que acepto y que rechazo el autor.
 
-Dos fuentes de verdad, combinables:
+Tres fuentes de verdad, combinables (la palabra del autor manda sobre la deduccion):
+
+1. Lo que el autor dice en el chat (--decision N=VALOR), que manda sobre lo demas.
+2. La columna "Decision" de la tabla resumen del .docx, si el autor la ha
+   rellenado en Word (--docx).
+3. El manuscrito despues de las correcciones manuales (--nueva-fuente): se
+   comprueba, marca a marca, si el texto original sigue ahi o si la propuesta
+   aparece ya en el texto. Es la via automatica y no requiere que el autor
+   anote nada. El texto de partida es el de esa ronda (<id>-vN.fuente.json), que
+   el sidecar apunta con su huella.
 
 Las sugerencias (violeta) son opcionales: si siguen igual se dan por
 "descartadas", que no es un rechazo ni genera regla salvo que el autor lo pida.
-
-1. La columna "Decision" de la tabla resumen del .docx, si el autor la ha
-   rellenado en Word (--docx).
-2. El manuscrito despues de las correcciones manuales (--nueva-fuente): se
-   comprueba, marca a marca, si el texto original sigue ahi o si la propuesta
-   aparece ya en el texto. Es la via automatica y no requiere que el autor
-   anote nada.
 
 Salida: una tabla por consola y, con --salida, un JSON para que la skill
 actualice biblia/decisiones.md.

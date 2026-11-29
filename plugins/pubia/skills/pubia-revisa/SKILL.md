@@ -1,6 +1,6 @@
 ---
 name: pubia-revisa
-description: PUBIA skill. Conservative review of a novel chapter via the command `pubia revisa`, delivering a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, cross-checks it against the novel bible and emits a Word document in three tiers: red inline only for crucial objective errors (spelling, grammar, gender and number agreement, dialogue dashes, tratamiento, established names); blue margin comments for what demands a stop (continuity, verified historical inaccuracy, real ambiguity, narrative logic); violet optional suggestions the author may take or leave (cacophony, close repetition, clumsy wording, rhythm, a better-sounding word). It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "pubia revisa", or similar.
+description: PUBIA skill. Conservative review of a novel chapter via `pubia revisa`: a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, checks it against the novel bible and marks in three tiers: red inline only for crucial objective errors (spelling, grammar, gender and number agreement, dialogue dashes, tratamiento, established names); blue comments for what demands a stop (continuity, verified inaccuracy, real ambiguity, narrative logic); violet optional suggestions (cacophony, close repetition, wording, rhythm, a better word, retold ideas, over-explanation). Unlimited rounds, each re-checking what the author rewrote. It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "pubia revisa", or similar.
 metadata:
   author: Julio Fernández
   version: "0.3.5"
@@ -10,7 +10,7 @@ metadata:
 
 Use this skill when the author has written or rewritten text in Scrivener and wants it reviewed, or when they invoke:
 
-- `pubia revisa` (review what changed since the last revision)
+- `pubia revisa` (a new round of the chapter revised most recently; if the author has written other chapters since, ask which one)
 - `pubia revisa cap 12` / `pubia revisa 07-El-cafetal` (a chapter or document by name)
 - `pubia revisa escena "el cafetal"` (a scene)
 - `pubia revisa todo` (the whole draft; warn about size first)
@@ -137,7 +137,7 @@ uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/anota_docx.py \
   --resumen  revisiones/cap-07/cap-07-v1.resumen.md
 ```
 
-Options: `--comentarios margen` (default: real Word comments), `inline` (italic notes in the body, in the colour of their tier, citing the exact phrase) or `ambos`; `--tipografia` and `--cuerpo` (default Times New Roman 11). Honour `comentarios` and `tipografia` from `pubia.json` when present.
+Options: `--comentarios margen` (default: real Word comments), `inline` (italic notes in the body, in the colour of their tier, citing the exact phrase) or `ambos`; `--tipografia` and `--cuerpo` (default Times New Roman 11). Honour `comentarios`, `tipografia` and `cuerpo` from `pubia.json` when present (copy `revisor` into the marks' `meta`: it signs the comments).
 
 The script is strict on purpose: if an anchor does not resolve, two corrections overlap or a mark's category does not belong to its tier, it writes nothing and names the offending mark. Fix the JSON and run again; do not reach for `--tolerante` to silence it. (`--tolerante` exists for a human in a hurry: it drops only the failing marks and lists them, and the report must say which ones were dropped.)
 
@@ -173,7 +173,7 @@ A chapter is **clean** when a round leaves nothing red and nothing blue pending.
 Context is finite, and a bigger context does not make a better review: what matters gets diluted. Load what the question needs, and no more -- but never skip what the question depends on.
 
 - **A full chapter review** needs the whole chapter text (that is the job) and the bible entries it touches, not the whole bible.
-- **A targeted question** -- one paragraph, one sentence, "does this fit with chapter 4?", "is *parquear* OK in 1890?" -- needs only that span, and only the bible entries or research the question names. Extract with `--filtro` the one document, answer in chat, and skip the seven passes and the `.docx` unless the author asks for them. If the answer reveals a rejection or a canon fact, record it as usual.
+- **A targeted question** -- one paragraph, one sentence, "does this fit with chapter 4?", "is *parquear* OK in 1890?" -- needs only that span, and only the bible entries or research the question names. Extract with `--filtro` the one document, answer in chat, and skip the nine passes and the `.docx` unless the author asks for them. If the answer reveals a rejection or a canon fact, record it as usual.
 - **When unsure whether something is relevant, grep before reading.** Searching the bible for a name costs little; reading all of `personajes.md` to check one eye colour costs a lot.
 - **Do not trim what the verdict depends on.** If a continuity doubt needs an earlier chapter, extract that chapter (or the paragraphs involved) and quote it; asserting a contradiction from memory or from a partial read is worse than not asserting it.
 
