@@ -131,6 +131,17 @@ fichero: son las que impiden juzgar un anacronismo.
 ## Promesas cumplidas
 - <hilo> → resuelto en cap. N.
 
+## Temas y motivos
+Las ideas alrededor de las que gira un capítulo o la novela, y las imágenes o frases
+que vuelven a propósito. Lo que vuelve sobre un tema **no es reiteración** mientras
+aporte algo: `pubia revisa` lo lee antes de marcar ninguna. `[deducido]` hasta que el
+autor lo confirme.
+
+| Tema o motivo | Dónde | Cómo funciona |
+|---|---|---|
+| La culpa de Marta por la muerte de su madre | eje del cap. 9; asoma en caps. 1, 14 | tema del capítulo [deducido] |
+| «La tierra no se vende» | caps. 2, 7, 21 | estribillo de Esteban, declarado por el autor |
+
 ## Lo que el lector ya sabe
 Lo que el texto ya le ha contado o explicado al lector, para que `pubia revisa`
 detecte cuándo se vuelve a contar. No es lo que saben los personajes (eso está en

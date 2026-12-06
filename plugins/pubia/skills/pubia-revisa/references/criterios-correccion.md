@@ -367,8 +367,12 @@ sugerencia que deja tal cual no es un rechazo: es una sugerencia descartada.
 
 Dos sugerencias que el autor quiere ver **todas** para evaluarlas al final. Por
 eso tienen reglas propias: se marcan una a una, **no cuentan para el tope** de
-sugerencias por mil palabras y **no se resumen** en un recuento. Si dudas, se
-marcan: es el autor quien las filtra. Se exige, eso sí, la prueba.
+sugerencias por mil palabras y **no se resumen** en un recuento. Se exige, eso sí,
+la prueba: dónde se dijo antes, o qué lo mostraba ya.
+
+«Todas» quiere decir todas las que lo son, no todo lo que vuelve. Antes de marcar una
+reiteración hay que descartar las dos cosas que más se le parecen y no lo son: **el
+tema** y **el diálogo**.
 
 **Reiteración narrativa** (`reiteracion`): una idea, un dato o una explicación que
 el texto ya dio y vuelve a dar. No es la palabra repetida (eso es `repeticion`):
@@ -387,6 +391,43 @@ es lo que se cuenta.
   breve. Sin eso no es una reiteración, es una impresión.
 - Si parece un recordatorio deliberado (tras un salto largo, al abrir una parte),
   se marca igual y se dice en la nota: el autor decide si el lector lo necesita.
+
+**El tema no es reiteración.** Un capítulo suele girar alrededor de una idea —la
+culpa, la tierra que se pierde, una espera— y esa idea vuelve porque es de lo que va
+el capítulo. Antes de la pasada, nombra en una línea el tema o los temas del capítulo
+y mira «Temas y motivos» en `biblia/tramas.md`. Lo que vuelve sobre el tema solo es
+reiteración si vuelve **sin nada nuevo**: la misma información, desde el mismo ángulo,
+con el mismo peso, y el lector no sale sabiendo ni sintiendo nada más. Si cambia algo,
+es desarrollo y no se marca:
+
+- avanza: una consecuencia nueva, un matiz, una escalada, un giro de sentido;
+- cambia de mirada: otro personaje, otro momento, el narrador frente a un personaje;
+- ha pasado algo entre medias que hace que la misma idea pese distinto;
+- es un estribillo: vuelve con la misma forma a propósito, como motivo.
+
+Si el tema se dice demasiado **explícitamente** a lo largo del capítulo (se nombra lo
+que las escenas ya están mostrando), no se marca cada vez: **una sola** sugerencia
+`sobreexplicacion`, en el párrafo donde más pesa, con el recuento y los párrafos.
+
+**El diálogo repite, y casi siempre con razón.** La gente habla en círculos, insiste,
+vuelve a lo que le duele, no escucha, discute repitiendo lo mismo con más fuerza,
+procesa una noticia diciéndola otra vez. Eso es caracterización y conflicto, no
+redundancia. Tampoco es reiteración que un personaje cuente lo que el lector ya vio
+cuando la escena va de **cómo lo cuenta** (lo que omite, lo que adorna, si miente) o
+de **cómo lo recibe** el otro. En diálogo, solo se marca:
+
+- la información que se repite **solo para el lector**: los personajes ya la saben y
+  no la necesitan para nada (*—Como sabes, tu padre murió en el 68...*);
+- el mismo intercambio, casi con las mismas palabras, sin que haya cambiado nada entre
+  los personajes: ni la tensión, ni lo que está en juego, ni lo que saben;
+- lo que el narrador explica justo después de que el diálogo lo dijera (eso es
+  `sobreexplicacion`, no reiteración).
+
+**La nota lo argumenta.** Una reiteración dice dónde se dijo antes **y por qué no es
+tema ni diálogo con función**: «vuelve con la misma información y el mismo ángulo que
+el párr. 4; nada ha cambiado entre medias». Si no puedes escribir esa frase, no la
+marques. La duda que se marca es la del recordatorio (¿necesita el lector que se lo
+recuerden?); la duda de si es el tema o la voz de un personaje no se marca.
 
 **Sobreexplicación** (`sobreexplicacion`): el texto explica lo que ya ha mostrado o
 lo que el lector puede deducir solo.
@@ -424,7 +465,8 @@ mano en su bolsillo*) · dijo-ismos en cadena · frases que pierden el sujeto.
   entierra el rojo y el azul. **`reiteracion` y `sobreexplicacion` no cuentan para
   este tope ni se resumen**: se señalan todas.
 - Nunca violeta: la voz del autor, la oralidad, el léxico regional e inventado,
-  la repetición con función, y cualquier cosa recogida en `biblia/decisiones.md`.
+  la repetición con función (el tema del capítulo, un motivo, la insistencia de un
+  personaje en el diálogo), y cualquier cosa recogida en `biblia/decisiones.md`.
 
 ## 10. Lo que no se corrige nunca
 

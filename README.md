@@ -278,7 +278,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.5 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.3.6 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -294,7 +294,8 @@ descartaste. La 0.3.2 da pasada propia a la puntuación, las preposiciones y las
 conjunciones; la 0.3.3 señala, todas, la reiteración narrativa y la sobreexplicación; la
 0.3.4 numera los párrafos al margen del `.docx`; y la 0.3.5 hace las revisiones ilimitadas y
 encadenadas: cada ronda guarda su texto, compara con la anterior y revisa como nuevo lo que
-corregiste.
+corregiste. La 0.3.6 afina la reiteración: el tema del capítulo no lo es mientras aporte
+algo, y en el diálogo solo se marca lo que se repite para el lector.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),
