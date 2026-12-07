@@ -88,7 +88,7 @@ pubia continuidad    ->  auditoría de toda la novela: cronología, quién sabe 
 |---|---|---|
 | `pubia-setup` | `pubia setup` | Prepara la carpeta de la novela, escribe `pubia.json` y explica cómo activar la sincronización con carpeta externa de Scrivener. |
 | `pubia-biblia` | `pubia biblia` | Construye y mantiene `biblia/`: la memoria de la novela (personajes, cronología, lugares, tramas, léxico, decisiones). Incremental por huella de cada documento. |
-| `pubia-revisa` | `pubia revisa cap 12` | El corrector. Nueve pasadas (variedad y tratamiento, ortografía, puntuación, gramática con preposiciones y conjunciones, continuidad, historia investigada con fuentes, narrativa, lectura en voz alta, reiteración y sobreexplicación), un `.docx` de sugerencias y la impresión como lector. |
+| `pubia-revisa` | `pubia revisa cap 12` · `pubia revisa pendientes` | El corrector. Nueve pasadas (variedad y tratamiento, ortografía, puntuación, gramática con preposiciones y conjunciones, continuidad, historia investigada con fuentes, narrativa, lectura en voz alta, reiteración y sobreexplicación), un `.docx` de sugerencias y la impresión como lector. |
 | `pubia-continuidad` | `pubia continuidad` | Auditoría transversal de la obra completa. Informe en Markdown, priorizado, con citas. |
 | `pubia-decisiones` | `pubia decisiones cap 12` | Cierra cada ronda: registra lo que el autor rechazó para no volver a marcarlo y absorbe en la biblia el capítulo ya corregido. |
 
@@ -202,6 +202,14 @@ Scripts deterministas, para que el modelo decida *qué* marcar y no *cómo* pint
   `COMENTARIO #n — sobre «frase exacta»: explicación` en cursiva dentro del cuerpo, azul o
   violeta según el nivel), `--tipografia` / `--cuerpo` (por defecto Times New Roman 11) y
   `--sin-numeros` (por defecto, cada párrafo lleva su número gris en el margen).
+- `revisar_puntuacion.py` — comprobador mecánico de puntuación y rayas de diálogo: raya
+  mal escrita o espaciada, raya de cierre que sobra, signo antes de la raya, inciso que no
+  es de habla sin puntuar el parlamento, signos de apertura, espacios, puntos suspensivos,
+  comillas, conectores y vocativos sin coma. Da candidatos con su anclaje listo; cada uno
+  se marca en rojo o se descarta con motivo. Es un suelo: la pasada de puntuación sigue
+  leyendo frase a frase lo que una regla no ve.
+- `estado_revisiones.py` — qué capítulos no se han revisado nunca, cuáles cambiaron desde
+  su última ronda, cuáles siguen abiertos o con rojos sin resolver y cuáles están cerrados.
 - `comparar_versiones.py` — empareja los párrafos de dos rondas de un capítulo y dice cuáles
   modificó, añadió o borró el autor (o `SIN CAMBIOS`, si no ha sincronizado).
 - `leer_decisiones.py` — cruza las marcas de una ronda con la columna *Decisión*, con lo
@@ -261,7 +269,7 @@ Los mismos scripts se pueden lanzar en local:
 python3 .github/scripts/check_manifests.py   # marketplace.json y plugin.json coherentes
 python3 .github/scripts/check_skills.py      # frontmatter de los 5 skills, con el límite de 1024
 python3 .github/scripts/check_rutas.py       # las rutas que los skills nombran resuelven
-python3 .github/scripts/check_pipeline.py    # extremo a extremo de los 5 scripts (necesita las deps)
+python3 .github/scripts/check_pipeline.py    # extremo a extremo de los 7 scripts (necesita las deps)
 python3 .github/scripts/check_html.py        # cierre y SVG de los HTML de docs/
 python3 .github/scripts/check_mojibake.py    # codificación y caracteres invisibles
 ```
@@ -278,7 +286,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.6 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.3.7 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -295,7 +303,11 @@ conjunciones; la 0.3.3 señala, todas, la reiteración narrativa y la sobreexpli
 0.3.4 numera los párrafos al margen del `.docx`; y la 0.3.5 hace las revisiones ilimitadas y
 encadenadas: cada ronda guarda su texto, compara con la anterior y revisa como nuevo lo que
 corregiste. La 0.3.6 afina la reiteración: el tema del capítulo no lo es mientras aporte
-algo, y en el diálogo solo se marca lo que se repite para el lector.
+algo, y en el diálogo solo se marca lo que se repite para el lector. La 0.3.7 pone la
+puntuación y las rayas de diálogo donde les corresponde: rojo sin cuota ni orden, un
+comprobador mecánico cuyos candidatos se resuelven todos, la coma entre oraciones como
+falta salvo convención declarada, y un estado de revisiones que dice qué capítulos faltan
+en vez de darlos por limpios de memoria.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

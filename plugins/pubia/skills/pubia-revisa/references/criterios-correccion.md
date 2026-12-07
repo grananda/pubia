@@ -23,6 +23,11 @@ duda, es rojo: ortografía, gramática, concordancia de género y número, rayas
 puntuación de diálogo mal puestas, formas verbales, tratamiento. Si hace falta
 criterio, no lo es.
 
+El rojo **no compite** con lo demás: no tiene cuota, no se ordena por importancia
+y no se le aplica el umbral del azul ni del violeta. Todo error rojo que se ve se
+marca, cada vez que aparece. La puntuación y las rayas de diálogo son rojo por
+norma: no son «detalles menores» que se mencionan al final del informe.
+
 **Azul** (comentario al margen): umbral alto. Solo cuando hay una razón concreta
 para que el autor **se detenga** en ese pasaje: continuidad, inexactitud
 comprobada, ambigüedad real, lógica narrativa. No llenar el documento de
@@ -138,10 +143,20 @@ demás/de más · sobre todo/sobretodo · asimismo/así mismo · a ver/haber · 
 e/he · aparte/a parte · entorno/en torno · adonde/a donde*.
 
 **Diálogo**: raya `—` (U+2014), no guion ni semirraya; sin espacio tras la raya de
-apertura (`—No vendrá`); verbo de habla en minúscula tras la raya de cierre; la
-raya de cierre solo si sigue narración; con verbo de habla, la puntuación va
-después de la raya (`—No vendrá —dijo—. Nunca lo hace.`); si el inciso no es de
-habla, el parlamento se puntúa antes (`—No vendrá. —Cerró la puerta.`).
+apertura (`—No vendrá`); la raya del inciso separada del parlamento por un espacio
+y pegada al inciso (`—Ya voy —dijo`); verbo de habla en minúscula; la raya de
+cierre solo si el personaje sigue hablando, nunca al final del párrafo
+(`—Ya voy —dijo.`, no `—dijo—.`); con verbo de habla, la puntuación del parlamento
+va después de la raya de cierre (`—No vendrá —dijo—. Nunca lo hace.`,
+`—Pues —dijo—, no sé.`), nunca antes (`—dijo.—`, `—Pues, —dijo—`); si el inciso no
+es de habla, el parlamento se cierra antes con su punto y el inciso va en
+mayúscula (`—No vendrá. —Cerró la puerta.`; no `—Febriles —Stuart salió`). En la
+narración, el inciso con raya se cierra siempre, también ante el punto final
+(`llegó tarde —como siempre—.`).
+
+`revisar_puntuacion.py` encuentra los candidatos mecánicos de todo esto y de la
+puntuación general. Cada candidato se marca o se descarta con su motivo; ninguno
+se queda sin veredicto.
 
 **Puntuación.** Se revisa frase a frase, en su propia pasada: es donde más
 errores se escapan cuando se lee por el sentido.
@@ -161,12 +176,21 @@ errores se escapan cuando se lee por el sentido.
     punto tras signos de interrogación o exclamación.
   - Mayúscula indebida tras punto y coma, o tras dos puntos salvo cita o
     encabezamiento; minúscula tras punto.
+  - **Coma entre dos oraciones completas** sin conjunción, cada una con su verbo y
+    su sujeto (*Marta llegó tarde, nadie la esperaba*): pide punto, punto y coma o
+    dos puntos. Es la falta que más se pasa por alto porque se lee bien. No lo es
+    la enumeración de oraciones breves y paralelas (*Llegó, miró, se fue*), ni la
+    yuxtaposición que `lexico-y-estilo.md` declare como convención del autor: si
+    el autor la ha declarado, nada; si no, rojo, y si la rechaza, pasa a ser regla.
 - Violeta (`redaccion`), solo si dificulta la lectura: una frase larga en la que
   una coma, un punto y coma o un punto evitarían releer; una coma opcional cuya
   ausencia cambia el sentido a primera vista.
-- Nada: la puntuación como estilo. Frases largas encadenadas con comas, el
-  polisíndeton, la yuxtaposición, el punto que corta en seco, la ausencia de comas
-  opcionales: si el texto se entiende y es coherente en el autor, es voz.
+- Nada: la puntuación como estilo. Una frase larga encadenada con *y*, el
+  polisíndeton, la enumeración breve, el punto que corta en seco, la ausencia de
+  comas **opcionales**: si el texto se entiende y es coherente en el autor, es voz.
+  Lo normativo no es estilo: la coma que falta en un vocativo o que sobra entre
+  sujeto y verbo se marca aunque el autor lo haga siempre, hasta que lo declare
+  como convención.
 
 **Preposiciones.** Rojo cuando el régimen es inequívocamente incorrecto o la
 preposición falta o sobra:

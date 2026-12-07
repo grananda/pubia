@@ -3,7 +3,7 @@ name: pubia-revisa
 description: PUBIA skill. Conservative review of a novel chapter via `pubia revisa`: a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, checks it against the novel bible and marks in three tiers: red inline only for crucial objective errors (spelling, grammar, gender and number agreement, dialogue dashes, tratamiento, established names); blue comments for what demands a stop (continuity, verified inaccuracy, real ambiguity, narrative logic); violet optional suggestions (cacophony, close repetition, wording, rhythm, a better word, retold ideas, over-explanation). Unlimited rounds, each re-checking what the author rewrote. It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "pubia revisa", or similar.
 metadata:
   author: Julio Fernández
-  version: "0.3.6"
+  version: "0.3.7"
 ---
 
 # pubia-revisa (PUBIA)
@@ -14,6 +14,7 @@ Use this skill when the author has written or rewritten text in Scrivener and wa
 - `pubia revisa cap 12` / `pubia revisa 07-El-cafetal` (a chapter or document by name)
 - `pubia revisa escena "el cafetal"` (a scene)
 - `pubia revisa todo` (the whole draft; warn about size first)
+- `pubia revisa pendientes` / "¿qué capítulos faltan?" (what has never been reviewed, has changed since its round, or is still open)
 - `pubia revisa parrafo 23` / "mira esta frase" / "¿esto cuadra con el cap. 4?" (a targeted question: see *Scope the work to the question*)
 
 Also "revisa el capitulo 12", "corrige esta escena", "pasa el corrector", "mira si esto cuadra con la novela".
@@ -36,6 +37,9 @@ The full doctrine is in `references/criterios-correccion.md`. **Read it before e
    - **Blue (`comentario`) -- must the author stop here?** Real ambiguity, contradiction with established facts, continuity, verified anachronism or inaccuracy, broken narrative logic, unintended characterization shift. High threshold; never "this may work if deliberate" notes.
    - **Violet (`sugerencia`) -- is there something the author may or may not want to change?** Cacophony and unintended rhyme, the same word repeated very close with no rhetorical function, a sentence that makes you re-read, a stretch whose rhythm stumbles, a word that would sound better or be more precise (`lexico`), an idea or fact told again (`reiteracion`), something explained that was already shown (`sobreexplicacion`). Optional by definition: say why in `nota`, offer a minimal `propuesta`, and never insist.
    - **Otherwise, nothing.** What makes the author's voice is never marked in any colour: orality and dialect, regional and invented lexicon, deliberate strangeness, a bold metaphor or image, harsh language that is characterization, and anything already settled in `decisiones.md`. A better-sounding word that would flatten any of those is not a suggestion, it is normalization.
+
+3. **Every red finding is a mark, and red has no priority order.** Punctuation and dialogue dashes are red by norm: the high bar of blue and violet never applies to them, there is no quota, and they do not compete with continuity for attention. A red error you saw and did not mark is a failed review. Never move red findings into the report or the impression as "detalles menores", never leave a class of them unmarked on your own criterion (if you think a class is the author's style, mark it and ask, or check `lexico-y-estilo.md`), and never mark only some instances of a pattern.
+4. **Nothing is clean until a round says so.** A chapter is not "already fine" because an earlier round marked it, or because it has punctuation marks, or because the author closed it: if its text changed or it was never reviewed, it gets a full round. `estado_revisiones.py` says which is which; do not answer that from memory.
 
 ## Workflow
 
@@ -85,7 +89,13 @@ One pass per lens over the whole chapter. Reading once and marking everything at
 
 1. **Variedad y tratamiento** -- vosotros forms leaking into dialogue that must use ustedes, with their false positives (first person plural, peninsular characters). Red.
 2. **Ortografia y tipografia** -- spelling, accents, dialogue dashes. Red.
-3. **Puntuacion** -- its own pass, sentence by sentence, because it is what slips through when you read for meaning: commas between subject and verb, vocatives, unclosed asides, connectors, opening `¿ ¡`, ellipsis, punctuation around quotes and dashes, dialogue punctuation. Red when normative; violet (`redaccion`) only when an optional mark would spare a re-read; punctuation as style (long comma-chained sentences, polysyndeton) is voice.
+3. **Puntuacion y rayas de dialogo** -- its own pass, and it starts with the mechanical checker, because this is what slips through when you read for meaning:
+   ```
+   uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/revisar_puntuacion.py \
+     --fuente revisiones/<id>/<id>-vN.fuente.json --config pubia.json \
+     --salida revisiones/<id>/<id>-vN.puntuacion.json
+   ```
+   **Every candidate gets a verdict**: a red mark (its `buscar`, `ocurrencia` and, when given, `propuesta` are ready to use; category `dialogo`, `puntuacion` or `tipografia`) or dismissed, with the reason, in the report's count ("38 candidates: 31 marked, 7 dismissed: 5 names after a comma, 2 quotes that continue in the next paragraph"). The checker is a floor, not a ceiling: then read sentence by sentence for what it cannot see -- commas between subject and verb, vocatives with no cue word, explanatory relative clauses, unclosed asides, connectors mid-sentence, two complete sentences joined by a comma, dialogue punctuation around asides. Red when normative, every instance; violet (`redaccion`) only when an optional mark would spare a re-read; punctuation as style (polysyndeton, a long sentence chained with *y*, a deliberate cut) is voice.
 4. **Gramatica, preposiciones y conjunciones** -- agreement, verb forms, gerunds, anacoluthon; prepositional regime and missing or extra prepositions (variety first: *entrar a*, *en la mañana* are norm in the Americas); conjunction form (*e* before *i-*, *u* before *o-*), choice (*sino / pero*, *sino / si no*, *porque / por que*) and correlation (*ni... ni*, *tanto... como*), dequeismo and queismo. Red when unambiguous, blue when it changes the meaning and is arguable.
 5. **Continuidad contra la biblia** -- names, ages, dates, traits, objects, places, and above all the knowledge state: who knows what and since when. Blue (red only for an established spelling).
 6. **Historia, medicina, ciencia y tecnica** -- date the scene first, then research (step 4 below), then classify. Blue.
@@ -117,7 +127,7 @@ Write `revisiones/<id>/<id>-vN.marcas.json` following `references/formato-marcas
 - **Each tier has a closed list of categories**, and the script rejects a mark outside its list. Red (`correccion`, `supresion`): the objective ones. Violet (`sugerencia`): `cacofonia`, `repeticion`, `redaccion`, `ritmo`, `lexico`, `reiteracion`, `sobreexplicacion`. Blue (`comentario`): the rest of the editorial ones. Deleting a duplicated word is red (`omision`); deleting a clause because it is redundant is a violet `redaccion` suggestion, never a red deletion.
 - **Minimal anchor.** `buscar` is the shortest literal span that identifies the problem, copied exactly from the source JSON; add `ocurrencia` when it repeats. The script is strict and names any anchor that fails.
 - **A reason always.** Every correction that is not a plain typo carries `nota`; every comment explains why and, where relevant, cites the bible chapter that contradicts it or the source that settles it.
-- **Proportion.** Order of importance: continuity and plot > verified history > grammar and tratamiento > violet suggestions. Red has no quota: an error is an error. Violet does: past roughly 5 suggestions per thousand words, keep the ones that grate most and fold the rest into one systemic suggestion with a count; a document full of violet buries the red and the blue. **Except `reiteracion` and `sobreexplicacion`**: no cap, no folding, every one flagged.
+- **Proportion.** Red is not ranked: every red error is marked, whatever else the chapter has (hard rule 3). Among the rest, the order of importance is continuity and plot > verified history > violet suggestions. Violet has a quota: past roughly 5 suggestions per thousand words, keep the ones that grate most and fold the rest into one systemic suggestion with a count; a document full of violet buries the red and the blue. **Except `reiteracion` and `sobreexplicacion`**: no cap, no folding, every one flagged.
 - **One praise, at most.** If a passage works, one comment on it. The rest goes in the reader's impression.
 
 ### 6. Write the reader's impression
@@ -125,6 +135,8 @@ Write `revisiones/<id>/<id>-vN.marcas.json` following `references/formato-marcas
 Write `revisiones/<id>/<id>-vN.impresion.md`: a short, frank opinion from the point of view of someone reading the whole novel. It is **not part of the correction**: no marks, no proposals, no rewriting.
 
 It may cover the chapter's function in the story, pace, tension, emotional impact, character evolution, revelations, continuity, what it sets up, what contrasts with earlier chapters, what works especially well, and where interest drops or something convinces less. Do not praise out of duty: if the reading experience weakens somewhere, say exactly where. Plain paragraphs, and `- ` bullets if a short list helps.
+
+**Never filler.** An impression names this chapter's scenes, characters and turns; one that could be pasted under any chapter is not an impression. If you did not read the chapter as a reader (a quick round on a few changed paragraphs, a batch of chapters), leave out `--impresion` and say so in the report, rather than writing one for the sake of it.
 
 ### 7. Generate the document
 
@@ -143,9 +155,11 @@ The script is strict on purpose: if an anchor does not resolve, two corrections 
 
 Version with `vN`: never overwrite a previous revision of the same chapter, nor its source.
 
+**Check what came out.** The script prints the marks it painted per tier: they must match the marks you wrote. Every candidate of `<id>-vN.puntuacion.json` must be either in the marks or in your dismissed list.
+
 ### 8. Report back
 
-Short and useful: in a round after the first, what came back and what is new (see below), and whether the chapter is clean; which chapters you absorbed into the bible before reviewing (if any), how many suggestions you left out because the author had already discarded them, where the `.docx` is, how many red corrections, blue comments and violet suggestions (with reiterations and over-explanations counted apart, since the author reviews them as a block), the three or four findings that actually matter, what the bible should absorb (offer `pubia biblia`), and any contradiction you could not settle (offer `pubia continuidad`). Do not paste the mark list into chat; that is what the document is for.
+Short and useful. Red findings are in the document, never only in this report. Say how many punctuation candidates the checker found, how many you marked and how many you dismissed, and why. In a round after the first, what came back and what is new (see below), and whether the chapter is clean; which chapters you absorbed into the bible before reviewing (if any), how many suggestions you left out because the author had already discarded them, where the `.docx` is, how many red corrections, blue comments and violet suggestions (with reiterations and over-explanations counted apart, since the author reviews them as a block), the three or four findings that actually matter, what the bible should absorb (offer `pubia biblia`), and any contradiction you could not settle (offer `pubia continuidad`). Do not paste the mark list into chat; that is what the document is for.
 
 ## Every round, as many as it takes
 
@@ -167,6 +181,19 @@ For what was already marked, mark by mark against the inference of step 2 and th
 `previa` (optional in any mark, `"vK#n"`) carries the thread from round to round: it goes into the sidecar and into `decisiones.json`, so a mark that keeps coming back can be followed to where it started.
 
 A chapter is **clean** when a round leaves nothing red and nothing blue pending. Say so -- that is the author's signal that it can stop -- but if they ask for another round, do it as fully as the first.
+
+## Which chapters need a round
+
+Never answer from memory which chapters are reviewed or clean. Ask the scripts:
+
+```
+uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/leer_manuscrito.py \
+  --config pubia.json --salida biblia/.cache/manuscrito.json
+uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/estado_revisiones.py \
+  --manuscrito biblia/.cache/manuscrito.json --revisiones revisiones
+```
+
+`SIN REVISAR` and `CAMBIADO` need a full round; `ABIERTA` needs `pubia decisiones` first; `PENDIENTE` has red marks the author has not settled; `CERRADA` was clean at its last round and its text has not changed since. For several chapters, go one at a time, each with every pass and its own report line: a batch is not a reason to skim. After a doctrine change (as when punctuation became a checker pass), a `CERRADA` chapter is only clean under the old doctrine: offer a round.
 
 ## Scope the work to the question
 

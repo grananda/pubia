@@ -22,6 +22,8 @@ ANOTA = SK / "pubia-revisa" / "scripts" / "anota_docx.py"
 DECIDE = SK / "pubia-decisiones" / "scripts" / "leer_decisiones.py"
 ESTADO = SK / "pubia-biblia" / "scripts" / "estado_biblia.py"
 COMPARA = SK / "pubia-revisa" / "scripts" / "comparar_versiones.py"
+PUNTUA = SK / "pubia-revisa" / "scripts" / "revisar_puntuacion.py"
+ESTREV = SK / "pubia-revisa" / "scripts" / "estado_revisiones.py"
 
 CAPITULO = """# Capitulo 7 - El cafetal
 
@@ -468,6 +470,85 @@ with tempfile.TemporaryDirectory() as tmp:
             fallos.append(f"comparar: parrafo nuevo o eliminado mal detectado ({c3})\n{r2.stderr}")
         else:
             hechas.append("comparar versiones: sin cambios, modificado, nuevo y eliminado entre rondas")
+
+    # Puntuacion y rayas: lo correcto no da candidatos y cada error sembrado si.
+    BIEN = ["—No vendrá —dijo—. Nunca lo hace.", "—No vendrá. —Cerró la puerta.",
+            "—Ya voy —dijo Marta.", "—¿Vienes? —preguntó Tomás—. Te espero.",
+            "—¡Fuera de aquí! —gritó.", "—Pues —dijo—, no sé.",
+            "Llegó tarde —como siempre—. Nadie dijo nada.", "Dijo «no». Luego se fue... y volvió.",
+            "Sin embargo, nadie se movió. Hola, Marta. Marta vino a las 10:30 con 3,5 kilos.",
+            "El Sr. Pérez llegó. ¿Qué hora es?, se preguntó."]
+    MAL = {"- Hola, Marta.": "raya-dialogo", "— Ya voy.": "espacio-tras-raya",
+           "—Ya voy—dijo Tomás.": "espacio-antes-inciso",
+           "—No vendrá —dijo.— Nunca lo hace.": "signo-antes-de-raya",
+           "—Ya voy —dijo—.": "raya-de-cierre-final",
+           "—Febriles —Stuart salió de la sala.": "inciso-no-de-habla",
+           "¿Vienes? Claro que sí!": "falta-apertura", "Se fue.. y volvió.": "puntos-suspensivos",
+           "Sin embargo nadie vino.": "coma-tras-conector", "Dijo «no.» Y se fue.": "punto-antes-de-comillas",
+           "Se fue . Volvió.": "espacio-antes-de-signo", "Llegó tarde —como siempre. Calló.": "inciso-sin-cerrar",
+           "—Pues, —dijo— no sé.": "coma-antes-de-inciso", "Él miró.luego se fue.": "falta-espacio-despues",
+           "—Adiós Marta.": "vocativo-sin-coma"}
+    punt = t / "punt"
+    (punt / "Draft").mkdir(parents=True)
+    (punt / "Draft" / "01-P.txt").write_text("\n".join(BIEN + list(MAL)) + "\n", encoding="utf-8")
+    pf = t / "punt.json"
+    corre([str(LEER), "--fuente", str(punt), "--salida", str(pf)])
+    r = corre([str(PUNTUA), "--fuente", str(pf), "--salida", str(t / "punt-c.json")])
+    if r.returncode != 0:
+        fallos.append(f"puntuacion: el comprobador fallo\n{r.stderr}")
+    else:
+        cands = json.loads((t / "punt-c.json").read_text(encoding="utf-8"))["candidatos"]
+        textos = {p["id"]: p["texto"] for p in json.loads(pf.read_text(encoding="utf-8"))["parrafos"]}
+        falsos = [(textos[c["parrafo"]], c["regla"]) for c in cands if textos[c["parrafo"]] in BIEN]
+        reglas = {}
+        for c in cands:
+            reglas.setdefault(textos[c["parrafo"]], set()).add(c["regla"])
+        perdidos = {k: v for k, v in MAL.items() if v not in reglas.get(k, set())}
+        anclan = all(c["buscar"] in textos[c["parrafo"]] for c in cands)
+        if falsos:
+            fallos.append(f"puntuacion: candidatos sobre frases correctas {falsos}")
+        elif perdidos:
+            fallos.append(f"puntuacion: errores sembrados que no detecta {perdidos}")
+        elif not anclan:
+            fallos.append("puntuacion: un candidato trae un 'buscar' que no es literal del parrafo")
+        else:
+            hechas.append(f"puntuacion y rayas: {len(MAL)} errores detectados, 0 falsos sobre {len(BIEN)} frases correctas")
+
+    # Estado de las revisiones: sin revisar, abierta, cerrada y cambiada.
+    if sidecar.exists():
+        rev = t / "rev" / "cap-07"
+        rev.mkdir(parents=True)
+        v1 = json.loads(fuente.read_text(encoding="utf-8"))
+        (rev / "cap-07-v1.fuente.json").write_text(json.dumps(v1, ensure_ascii=False), encoding="utf-8")
+        res = json.loads(sidecar.read_text(encoding="utf-8"))
+        res["meta"]["fuente"] = str(rev / "cap-07-v1.fuente.json")
+        (rev / "cap-07-v1.resueltas.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        man_rev = t / "man-rev.json"
+
+        def estados() -> dict:
+            corre([str(LEER), "--fuente", str(t / "sync"), "--salida", str(man_rev)])
+            r = corre([str(ESTREV), "--manuscrito", str(man_rev), "--revisiones", str(t / "rev"),
+                       "--salida", str(t / "estrev.json")])
+            if r.returncode != 0:
+                return {"error": r.stderr}
+            return {d["documento"]: d["estado"]
+                    for d in json.loads((t / "estrev.json").read_text(encoding="utf-8"))["documentos"]}
+
+        # El 07 ya esta corregido en disco (ciclo de decisiones): su texto cambio.
+        e1 = estados()
+        (t / "sync" / "Draft" / "07-El-cafetal.txt").write_text(CAPITULO, encoding="utf-8")
+        e2 = estados()
+        (rev / "cap-07-v1.decisiones.json").write_text(json.dumps({"decisiones": [
+            {"tipo": "correccion", "decision_autor": "rechazada", "decision_inferida": ""}]}),
+            encoding="utf-8")
+        e3 = estados()
+        esperado = ({"07-El-cafetal": "CAMBIADO", "08-La-carta": "ABIERTA"},
+                    {"07-El-cafetal": "ABIERTA", "08-La-carta": "ABIERTA"},
+                    {"07-El-cafetal": "CERRADA", "08-La-carta": "CERRADA"})
+        if (e1, e2, e3) != esperado:
+            fallos.append(f"estado de revisiones: {(e1, e2, e3)} frente a {esperado}")
+        else:
+            hechas.append("estado de revisiones: cambiado, abierta y cerrada por documento")
 
 if fallos:
     print("El pipeline tiene problemas:", file=sys.stderr)
