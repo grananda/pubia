@@ -153,6 +153,7 @@ separadores no se numeran. `--sin-numeros` los quita.
 revisiones/
   cap-12/
     cap-12-v1.fuente.json     <- texto canónico sobre el que se hizo la v1 (no se regenera)
+    cap-12-v1.puntuacion.json <- candidatos del comprobador de puntuación y rayas
     cap-12-v1.marcas.json     <- esta pasada
     cap-12-v1.docx            <- entregable para el autor
     cap-12-v1.impresion.md    <- impresión como lector (entra en el .docx)
