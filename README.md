@@ -286,7 +286,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.7 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.3.8 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -307,7 +307,8 @@ algo, y en el diálogo solo se marca lo que se repite para el lector. La 0.3.7 p
 puntuación y las rayas de diálogo donde les corresponde: rojo sin cuota ni orden, un
 comprobador mecánico cuyos candidatos se resuelven todos, la coma entre oraciones como
 falta salvo convención declarada, y un estado de revisiones que dice qué capítulos faltan
-en vez de darlos por limpios de memoria.
+en vez de darlos por limpios de memoria. La 0.3.8 deja los dos puntos como último recurso: se propone
+coma, punto y coma o punto, y los dos puntos solo donde la norma los exige.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

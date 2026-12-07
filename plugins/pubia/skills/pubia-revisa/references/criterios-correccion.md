@@ -177,13 +177,24 @@ errores se escapan cuando se lee por el sentido.
   - Mayúscula indebida tras punto y coma, o tras dos puntos salvo cita o
     encabezamiento; minúscula tras punto.
   - **Coma entre dos oraciones completas** sin conjunción, cada una con su verbo y
-    su sujeto (*Marta llegó tarde, nadie la esperaba*): pide punto, punto y coma o
-    dos puntos. Es la falta que más se pasa por alto porque se lee bien. No lo es
+    su sujeto (*Marta llegó tarde, nadie la esperaba*): pide punto y coma o punto
+    (no dos puntos: ver abajo). Es la falta que más se pasa por alto porque se lee bien. No lo es
     la enumeración de oraciones breves y paralelas (*Llegó, miró, se fue*), ni la
     yuxtaposición que `lexico-y-estilo.md` declare como convención del autor: si
     el autor la ha declarado, nada; si no, rojo, y si la rechaza, pasa a ser regla.
+- **Los dos puntos no son preferentes.** Cuando haya que proponer un signo, se
+  elige la coma o el punto y coma (o el punto), nunca los dos puntos por defecto:
+  - Una coma o un punto y coma correctos **no se cambian** por dos puntos, ni en
+    rojo ni como sugerencia, aunque los dos puntos también valieran.
+  - Al corregir una coma que no basta (coma entre oraciones), la propuesta es punto
+    y coma o punto.
+  - Los dos puntos solo se proponen cuando la norma los exige y nada más vale: tras
+    un anuncio explícito de enumeración (*los siguientes, estos tres*), ante la cita
+    literal en estilo directo sin raya, tras el saludo de una carta.
+  - Los dos puntos que ya escribió el autor no se tocan si son correctos; sí se
+    corrige lo normativo que los rodea (mayúscula indebida detrás).
 - Violeta (`redaccion`), solo si dificulta la lectura: una frase larga en la que
-  una coma, un punto y coma o un punto evitarían releer; una coma opcional cuya
+  una coma, un punto y coma o un punto evitarían releer (no se sugieren dos puntos); una coma opcional cuya
   ausencia cambia el sentido a primera vista.
 - Nada: la puntuación como estilo. Una frase larga encadenada con *y*, el
   polisíndeton, la enumeración breve, el punto que corta en seco, la ausencia de
