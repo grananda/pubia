@@ -182,7 +182,7 @@ elige el autor.
   **y** lleva comas dentro **y** obliga a releer; y entonces en naranja
   (`puntuacion`), con el motivo. Si con un punto basta, se propone el punto: el
   punto y coma acumulado vuelve el ritmo del capítulo más cortado y formal de lo
-  que el autor escribió. Dos o tres sugerencias así por capítulo es el techo
+  que el autor escribió. Dos o tres recomendaciones así por capítulo es el techo
   razonable; si salen muchas más, lo que falla es el umbral, no el texto.
 - Naranja (`puntuacion`), solo si dificulta la lectura: esa frase larga; una coma
   opcional cuya ausencia cambia el sentido a primera vista. Violeta
@@ -265,6 +265,9 @@ construcción) y explica el problema en una o dos frases.
   de la caracterización histórica del personaje.** No se comenta, no se suaviza
   y no se advierte sobre él.
 - Posibilidades hipotéticas sin evidencia suficiente de que haya un problema.
+- Una puntuación, una grafía o una construcción que la norma admite de dos
+  maneras: el azul es para lo que el lector no puede reconciliar, y eso es
+  naranja (apartado 9).
 
 ### Contexto obligatorio antes de comentar
 

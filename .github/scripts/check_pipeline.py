@@ -505,6 +505,35 @@ with tempfile.TemporaryDirectory() as tmp:
                 hechas.append("deduccion: 1 aceptada, 2 rechazadas, 1 sugerencia y 1 "
                               "recomendacion descartadas y 2 sin cambios, desde el "
                               "manuscrito corregido")
+            # La via principal del autor: rellenar la columna Decision en Word.
+            # Sin esta prueba, el parseo de la tabla del .docx no lo cubre nada.
+            doc_anotado = Document(str(docx))
+            tabla = doc_anotado.tables[-1]
+            escritas = {"2": "no, es la voz de Marta", "5": "sí", "7": "ok, mejor con punto"}
+            for fila in tabla.rows[1:]:
+                valor = escritas.get(fila.cells[0].text.strip())
+                if valor:
+                    fila.cells[-1].text = valor
+            anotado = t / "cap-07-v1-anotado.docx"
+            doc_anotado.save(str(anotado))
+            r = espera_exito("decisiones: columna Decision rellenada en Word",
+                             [str(DECIDE), "--resueltas", str(sidecar), "--docx", str(anotado),
+                              "--salida", str(t / "dec-docx.json")])
+            if r.returncode == 0:
+                filas = json.loads((t / "dec-docx.json").read_text(encoding="utf-8"))["decisiones"]
+                por_n = {f["n"]: (f["decision_autor"], f["nota_autor"]) for f in filas}
+                espera = {2: "rechazada", 5: "aceptada", 7: "aceptada"}
+                mal = {n: por_n.get(n) for n, v in espera.items() if por_n.get(n, ("",))[0] != v}
+                if mal:
+                    fallos.append(f"columna Decision: esperaba {espera} y obtengo {mal}")
+                elif por_n[2][1] != "no, es la voz de Marta":
+                    fallos.append(f"columna Decision: no conserva las palabras del autor ({por_n[2][1]!r})")
+                elif por_n[1][0] != "sin decidir":
+                    fallos.append(f"columna Decision: una celda vacia no es una decision ({por_n[1]})")
+                else:
+                    hechas.append("columna Decision del .docx: si, no con motivo, vacia, "
+                                  "y las palabras del autor intactas")
+
             # Lo dicho en el chat entra en el mismo JSON y manda sobre lo demas.
             r = corre([str(DECIDE), "--resueltas", str(sidecar), "--decision", "4=no, es su voz",
                        "--salida", str(t / "dec-chat.json")])

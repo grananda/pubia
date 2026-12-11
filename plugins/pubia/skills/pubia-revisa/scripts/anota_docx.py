@@ -100,7 +100,16 @@ CAT_SUGERENCIA = {
 COLOR = {"correccion": ROJO, "supresion": ROJO, "comentario": AZUL,
          "recomendacion": NARANJA, "sugerencia": VIOLETA}
 SUBRAYADO = {"recomendacion": WD_UNDERLINE.WAVY, "sugerencia": WD_UNDERLINE.DOTTED}
+# Etiqueta del nivel. En el margen solo se rotulan los dos opcionales (al rojo y
+# al azul los distingue el color y la forma); en el cuerpo se rotulan los cuatro,
+# porque ahi la nota va suelta y sin ella no se sabe de que nivel es.
 PREFIJO = {"recomendacion": "RECOMENDACIÓN", "sugerencia": "SUGERENCIA"}
+PREFIJO_INLINE = {**PREFIJO, "correccion": "CORRECCIÓN", "supresion": "SUPRESIÓN",
+                  "comentario": "COMENTARIO"}
+# Nombre del nivel, para el recuento por categoria de la portada: 'puntuacion' y
+# 'gramatica' viven en dos niveles, asi que sin el nombre el recuento enganaria.
+NIVEL = {"correccion": "rojo", "supresion": "rojo", "comentario": "azul",
+         "recomendacion": "naranja", "sugerencia": "violeta"}
 
 
 class ErrorDeMarcas(Exception):
@@ -256,7 +265,8 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
                 f"({buscar!r} -> {propuesta_txt!r}). Entre oraciones yuxtapuestas la norma "
                 f"admite coma, punto y coma o punto, asi que elige el autor. Si la frase es "
                 f"larga, lleva comas dentro y obliga a releer, va como 'recomendacion' (naranja, "
-                f"categoria 'puntuacion'); si no, no va. "
+                f"categoria 'puntuacion'); si no, no va. Si lo que corriges es puntuacion "
+                f"de dialogo, el anclaje tiene que incluir la raya: ahi si es normativa. "
                 f"Ver criterios-correccion.md, apartado 3, Puntuacion."
             )
             continue
@@ -363,7 +373,7 @@ def nota_inline(doc: Document, marca: dict, cuerpo: str, cita: str) -> None:
     visualmente separado del texto del autor, en el color de su nivel.
     """
     color = COLOR[marca["tipo"]]
-    prefijo = PREFIJO.get(marca["tipo"], "COMENTARIO")
+    prefijo = PREFIJO_INLINE.get(marca["tipo"], "COMENTARIO")
     par = doc.add_paragraph()
     par.paragraph_format.left_indent = Cm(1.0)
     par.paragraph_format.space_before = Pt(2)
@@ -395,7 +405,7 @@ def numero_al_margen(p, n: int) -> None:
     run.font.color.rgb = GRIS
 
 
-def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
+def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], revisor: str,
                     iniciales: str, avisos: list[str], modo: str = "margen",
                     numerar: bool = True) -> None:
     texto = parrafo["texto"]
@@ -493,7 +503,7 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             if marca["tipo"] == "correccion":
                 cuerpo += f"  [propuesta: {marca['propuesta']}]"
             if modo in ("margen", "ambos"):
-                comentar(doc, runs, marca, cuerpo, autor, iniciales)
+                comentar(doc, runs, marca, cuerpo, revisor, iniciales)
             pendientes.append((marca, cuerpo, texto[ini:fin]))
 
     for c in comentarios:
@@ -507,7 +517,7 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
         else:
             cuerpo = c["texto"]
         if modo in ("margen", "ambos"):
-            comentar(doc, runs, c, cuerpo, autor, iniciales)
+            comentar(doc, runs, c, cuerpo, revisor, iniciales)
         pendientes.append((c, cuerpo, texto[c["inicio"]:c["fin"]]))
 
     if modo in ("inline", "ambos"):
@@ -515,8 +525,8 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             nota_inline(doc, marca, cuerpo, cita)
 
 
-def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, autor: str, iniciales: str) -> None:
-    comentario = doc.add_comment([runs[0], runs[-1]], text="", author=autor, initials=iniciales)
+def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, revisor: str, iniciales: str) -> None:
+    comentario = doc.add_comment([runs[0], runs[-1]], text="", author=revisor, initials=iniciales)
     par = comentario.paragraphs[0] if comentario.paragraphs else comentario.add_paragraph()
     color = COLOR[marca["tipo"]]
     prefijo = (PREFIJO[marca["tipo"]] + " · ") if marca["tipo"] in PREFIJO else ""
@@ -527,7 +537,7 @@ def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, autor: str, in
     resto.font.color.rgb = color
 
 
-def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, autor: str) -> None:
+def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, revisor: str) -> None:
     meta_f = fuente["meta"]
     meta_m = marcas_json.get("meta", {})
     todas = [m for g in agrupadas.values() for m in g]
@@ -542,6 +552,7 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
     st.alignment = WD_ALIGN_PARAGRAPH.CENTER
     rs = st.add_run(" · ".join(x for x in [
         meta_m.get("novela", ""),
+        meta_m.get("autor", ""),
         meta_m.get("capitulo") or meta_f.get("titulo", ""),
         meta_m.get("revision", "v1"),
         meta_m.get("fecha") or date.today().isoformat(),
@@ -566,8 +577,8 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
         ("Fuente", ", ".join(d["nombre"] for d in meta_f.get("documentos", []))),
         ("Huella del texto revisado", meta_f.get("sha256", "")[:16]),
     ]
-    for cat, grupo in sorted(agrupar_por_categoria(todas).items()):
-        filas.append((f"  · {etiqueta(cat).lower()}", str(len(grupo))))
+    for (nivel, cat), grupo in sorted(agrupar_por_categoria(todas).items()):
+        filas.append((f"  · {etiqueta(cat).lower()} ({nivel})", str(len(grupo))))
     for clave, valor in filas:
         fila = tabla.add_row().cells
         fila[0].text = clave
@@ -610,7 +621,7 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
 
     av = doc.add_paragraph()
     rav = av.add_run(
-        f"Este documento no sustituye al manuscrito: es una propuesta de {autor}. "
+        f"Este documento no sustituye al manuscrito: es una propuesta de {revisor}. "
         "Nada se ha aplicado en Scrivener; las correcciones las decides y las haces tú."
     )
     rav.italic = True
@@ -624,10 +635,11 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
         rn.font.color.rgb = GRIS
 
 
-def agrupar_por_categoria(marcas: list[dict]) -> dict[str, list[dict]]:
-    salida: dict[str, list[dict]] = {}
+def agrupar_por_categoria(marcas: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    """Agrupa por (nivel, categoria): 'puntuacion' en rojo y en naranja no son lo mismo."""
+    salida: dict[tuple[str, str], list[dict]] = {}
     for m in marcas:
-        salida.setdefault(m["categoria"], []).append(m)
+        salida.setdefault((NIVEL[m["tipo"]], m["categoria"]), []).append(m)
     return salida
 
 
@@ -776,8 +788,10 @@ def main() -> int:
 
     fuente = json.loads(Path(args.fuente).read_text(encoding="utf-8"))
     marcas_json = json.loads(Path(args.marcas).read_text(encoding="utf-8"))
-    autor = args.autor or marcas_json.get("meta", {}).get("revisor") or "pubia"
-    iniciales = "".join(w[0] for w in autor.split()[:2]).upper() or "PB"
+    # El que firma los comentarios. No confundir con meta["autor"], que es el
+    # autor de la novela y va en la portada.
+    revisor = args.autor or marcas_json.get("meta", {}).get("revisor") or "pubia"
+    iniciales = "".join(w[0] for w in revisor.split()[:2]).upper() or "PB"
 
     avisos: list[str] = []
     try:
@@ -790,7 +804,7 @@ def main() -> int:
 
     doc = Document()
     estilo_base(doc, args.tipografia, args.cuerpo)
-    portada(doc, fuente, marcas_json, agrupadas, autor)
+    portada(doc, fuente, marcas_json, agrupadas, revisor)
 
     doc.add_page_break()
 
@@ -799,7 +813,7 @@ def main() -> int:
         if parrafo["documento"] != documento_actual and documento_actual is not None:
             doc.add_page_break()
         documento_actual = parrafo["documento"]
-        parrafo_marcado(doc, parrafo, agrupadas.get(parrafo["id"], []), autor, iniciales, avisos,
+        parrafo_marcado(doc, parrafo, agrupadas.get(parrafo["id"], []), revisor, iniciales, avisos,
                         args.comentarios, numerar=not args.sin_numeros)
 
     tabla_resumen(doc, agrupadas)

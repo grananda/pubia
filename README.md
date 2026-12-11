@@ -138,7 +138,7 @@ en ninguna ronda; lo que sigue sin resolver vuelve con su número de la ronda en
 Estructura que queda en la carpeta de la novela:
 
 ```
-pubia.json                      configuración (ruta de sync, época, convenciones)
+pubia.json                      configuración (ruta de sync, variedad, épocas)
 biblia/                         la memoria: Markdown, versionable, editable a mano
   00-indice.md  personajes.md  cronologia.md  lugares.md
   tramas.md     lexico-y-estilo.md  investigacion.md
@@ -167,9 +167,10 @@ revisiones/
   (la puntuación opcional entre oraciones, una grafía admitida que la novela usa de dos
   maneras, una frase correcta que a primera lectura dice otra cosa); violeta para lo
   opcional, sin insistir. El generador rechaza la marca que se sale de su nivel: un canje
-  de coma por punto y coma en rojo, por ejemplo, donde la norma deja elegir al autor. La voz del autor, el dialecto, la oralidad, el léxico
-  regional e inventado y el lenguaje duro que es caracterización histórica no son
-  faltas y no se comentan.
+  de coma por punto y coma en rojo, por ejemplo, donde la norma deja elegir al autor.
+  La voz del autor, el dialecto, la oralidad, el léxico regional e inventado y el
+  lenguaje duro que es caracterización histórica no son faltas y no se comentan en
+  ningún nivel.
 - **Respeta la variedad del español.** `variedad` en `pubia.json` y las reglas de
   `biblia/lexico-y-estilo.md` mandan: el corrector caza la fuga de *vosotros* donde la
   novela pide *ustedes*, y nunca normaliza hacia el castellano peninsular.
@@ -275,7 +276,8 @@ python3 .github/scripts/check_mojibake.py    # codificación y caracteres invisi
 El de pipeline es el que importa: monta un capítulo de prueba en un directorio temporal,
 genera el `.docx`, comprueba que lleva comentarios OOXML reales, que el rojo tachado
 aparece, el violeta punteado, los números de párrafo y las viñetas de la impresión como
-lector, la deducción de decisiones entre rondas y la comparación de versiones, y además verifica
+lector, la lectura de la columna *Decisión* rellenada en Word, la deducción de decisiones
+entre rondas y la comparación de versiones, y además verifica
 que el generador **se niega** a trabajar con un anclaje que no resuelve, con dos
 correcciones solapadas, con una preferencia de estilo marcada en rojo, con un punto y coma
 introducido en rojo donde la norma deja elegir al autor o con una categoría de un nivel

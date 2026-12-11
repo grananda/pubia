@@ -171,12 +171,13 @@ detecte cuándo se vuelve a contar. No es lo que saben los personajes (eso está
   equivalentes peninsulares.
 
 ## Grafía canónica
-Variantes admitidas por la norma: la novela elige una y `pubia revisa` solo
-recomienda (naranja, `grafia`) cuando aparecen las dos.
-- *setiembre* / **septiembre**: septiembre.
+Incluye las variantes que la norma admite por igual: la novela elige una, y
+`pubia revisa` solo la recomienda (naranja, `grafia`) mientras conviven las dos.
+
 | Forma correcta | Variantes vistas en el texto | Nota |
 |---|---|---|
-| Almenara | «Almenarra» (cap. 9) | corregir la variante |
+| Almenara | «Almenarra» (cap. 9) | corregir la variante: es un nombre ya establecido |
+| septiembre | «setiembre» (cap. 12) | las dos son correctas; la novela usa septiembre |
 
 ## Términos propios de la novela
 - *candil de patio*: no es un farol; el autor lo usa así desde cap. 1. **No corregir.**

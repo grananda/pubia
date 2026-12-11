@@ -1,7 +1,6 @@
 {
   "novela": "Título de la novela",
   "autor": "Nombre del autor",
-  "idioma": "es",
   "variedad": "es-PR",
   "tratamiento": "Diálogos en ustedes; nada de vosotros salvo personajes peninsulares",
   "epocas": [
@@ -19,16 +18,11 @@
     }
   ],
   "scrivener_sync": "/ruta/absoluta/a/Novela-sync",
+  "subcarpeta_borrador": "Draft",
   "modo_parrafos": "lineas",
   "investigacion_compartida": null,
   "revisor": "pubia",
   "comentarios": "margen",
   "tipografia": "Times New Roman",
-  "cuerpo": 11,
-  "convenciones": {
-    "raya_dialogo": "—",
-    "comillas": "«»",
-    "pensamiento": "cursiva",
-    "cifras": "años en cifras; cantidades menores de cien en letra"
-  }
+  "cuerpo": 11
 }

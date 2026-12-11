@@ -69,6 +69,8 @@ In `biblia/decisiones.md`:
 - **Orange recommendations and violet suggestions are optional.** One the author left as it was is *descartada*, not rejected: count it, do not record a row or a rule. Only when the author says why (`no, es un leitmotiv`) or the same kind keeps being discarded (every `repeticion` of *tierra*, chapter after chapter) does it become a rule: `No sugerir la repeticion de «tierra»: es leitmotiv.`
 - **Nothing about accepted suggestions**, beyond a count. The bible is not a scoreboard; what the corrector needs to remember is what *not* to say again.
 
+- **An orange `grafia` is a decision about canon, not a rejection.** When the author picks one of the two admitted spellings (*septiembre* over *setiembre*), write it into `biblia/lexico-y-estilo.md` under *Grafía canónica*, with the chapter where the other form was. From then on a stray variant is red (`nombre` / `ortografia`), not a recommendation, and the author is not asked again. If they want to keep both, that is a row in `decisiones.md` with the reason.
+
 If a rejection reveals something about the novel's canon (an invented word, a typographic convention, a trait), also send it to the right bible file — or tell the author that `pubia biblia` should absorb it.
 
 ## Then: the corrected chapter goes into the bible
@@ -86,4 +88,4 @@ It is one chapter, so do it without asking, and say so in the report. If the aut
 
 ## Report back
 
-Short: how many accepted, how many rejected, how many violet suggestions discarded (they will not come back while the passage stays the same), that the chapter is now in the bible, which new permanent rules you wrote, and anything you could not classify and need the author to settle. If the rejection rate is high in one category, say so: the corrector is miscalibrated in that dimension and should ease off next pass. The same goes for violet: if most suggestions are discarded, the next review should raise the bar.
+Short: how many accepted, how many rejected, how many orange recommendations and violet suggestions discarded (they will not come back while the passage stays the same), that the chapter is now in the bible, which new permanent rules you wrote, and anything you could not classify and need the author to settle. If the rejection rate is high in one category, say so: the corrector is miscalibrated in that dimension and should ease off next pass. The same goes for the two optional tiers: if most suggestions are discarded, the next review should raise the bar, and if most recommendations are, the orange threshold is too low.
