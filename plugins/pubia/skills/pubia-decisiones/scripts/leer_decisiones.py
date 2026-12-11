@@ -16,8 +16,9 @@ Tres fuentes de verdad, combinables (la palabra del autor manda sobre la deducci
    anote nada. El texto de partida es el de esa ronda (<id>-vN.fuente.json), que
    el sidecar apunta con su huella.
 
-Las sugerencias (violeta) son opcionales: si siguen igual se dan por
-"descartadas", que no es un rechazo ni genera regla salvo que el autor lo pida.
+Las recomendaciones (naranja) y las sugerencias (violeta) son opcionales: si
+siguen igual se dan por "descartadas", que no es un rechazo ni genera regla
+salvo que el autor lo pida.
 
 Salida: una tabla por consola y, con --salida, un JSON para que la skill
 actualice biblia/decisiones.md.
@@ -91,9 +92,11 @@ def inferir(marca: dict, antes: str, despues: str) -> tuple[str, str]:
         return "sin rastro", "comentario a todo el parrafo: no se puede deducir"
 
     sigue = buscar in despues
-    # Una sugerencia es opcional: dejarla tal cual es "descartada", no un
-    # rechazo que haya que convertir en regla (salvo que el autor lo diga).
-    if tipo == "sugerencia":
+    # Una recomendacion y una sugerencia son opcionales: dejarlas tal cual es
+    # "descartada", no un rechazo que haya que convertir en regla (salvo que el
+    # autor lo diga). La naranja pesa mas que la violeta al leer el informe,
+    # pero ninguna de las dos obliga, asi que se deducen igual.
+    if tipo in ("sugerencia", "recomendacion"):
         if propuesta and not sigue and propuesta in despues:
             return "aceptada", "el fragmento ya no esta y la propuesta si"
         if not sigue:
@@ -205,7 +208,7 @@ def main() -> int:
     print("-" * 110)
     print(f"total {len(filas)}  ·  rechazadas {len(rechazadas)}  ·  "
           f"aceptadas {sum(1 for f in filas if 'aceptada' in (f['decision_autor'], f['decision_inferida']))}  ·  "
-          f"sugerencias descartadas {sum(1 for f in filas if f['decision_inferida'] == 'descartada')}")
+          f"descartadas {sum(1 for f in filas if f['decision_inferida'] == 'descartada')}")
     if not anotadas and not despues:
         print("AVISO: sin --docx anotado, --decision ni --nueva-fuente no hay nada que deducir; "
               "pasa al menos uno.")

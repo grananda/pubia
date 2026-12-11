@@ -194,7 +194,9 @@ def main() -> int:
     if desde_config and fuente.name != args.borrador and not (fuente / args.borrador).is_dir():
         print(f"ERROR: {fuente} no tiene la subcarpeta {args.borrador}/ que crea Scrivener al "
               f"sincronizar. Sincroniza desde Scrivener (Archivo > Sincronizar > Con carpeta externa, "
-              f"con 'Sincronizar el contenido del borrador') o corrige scrivener_sync en pubia.json.",
+              f"con 'Sincronizar el contenido del borrador'), corrige scrivener_sync en "
+              f"pubia.json o, si renombraste la carpeta Draft del binder, pon su nombre en "
+              f"subcarpeta_borrador.",
               file=sys.stderr)
         return 2
 

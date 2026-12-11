@@ -9,12 +9,16 @@ Entradas:
   --fuente  JSON producido por leer_manuscrito.py (texto canonico del manuscrito)
   --marcas  JSON con las marcas de revision (ver references/formato-marcas.md)
 
-Salida: un .docx con tres niveles, de mas a menos imperativo:
+Salida: un .docx con cuatro niveles, de mas a menos imperativo:
   - ROJO, en linea: el error objetivo y crucial (ortografia, gramatica,
     concordancia, raya de dialogo...). El original tachado y la propuesta en
     negrita a continuacion.
   - AZUL, comentario real de Word al margen: lo que exige detenerse
     (continuidad, historia comprobada, ambiguedad, logica narrativa...).
+  - NARANJA, recomendacion: lo que la norma deja elegir pero afecta a la
+    lectura (puntuacion opcional, grafia admitida pero incoherente, una frase
+    que a primera lectura dice otra cosa). El fragmento en naranja con
+    subrayado ondulado y la propuesta entre corchetes.
   - VIOLETA, sugerencia opcional: lo que puede o no cambiarse (cacofonia,
     repeticion cercana, redaccion, ritmo). El fragmento en violeta con subrayado
     punteado, la propuesta (si la hay) entre corchetes, y el motivo al margen.
@@ -39,13 +43,22 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_UNDERLINE
 from docx.shared import Cm, Pt, RGBColor
 
+RAYA = "\u2014"  # raya de dialogo
+
 ROJO = RGBColor(0xC0, 0x00, 0x00)
 AZUL = RGBColor(0x1F, 0x4E, 0x79)
 VIOLETA = RGBColor(0x70, 0x30, 0xA0)  # distinguible del rojo tambien impreso y con daltonismo
+# El naranja y el rojo son el par que peor se distingue con daltonismo, asi que
+# el nivel no se apoya solo en el color: el rojo tacha, el naranja ondula.
+NARANJA = RGBColor(0xC5, 0x5A, 0x11)
 GRIS = RGBColor(0x59, 0x59, 0x59)
 
 TIPOS_CORRECCION = {"correccion", "supresion"}
-TIPOS = TIPOS_CORRECCION | {"comentario", "sugerencia"}
+# Anotaciones: envuelven un tramo del texto sin tocarlo.
+TIPOS_ANOTACION = {"comentario", "sugerencia", "recomendacion"}
+# Las dos que ademas pintan el fragmento (naranja ondulado, violeta punteado).
+TIPOS_MARCADAS = ("recomendacion", "sugerencia")
+TIPOS = TIPOS_CORRECCION | TIPOS_ANOTACION
 
 # Rojo: solo lo objetivo y crucial. 'lexico' NO esta aqui: cambiar una palabra
 # por otra mejor es una preferencia, y las preferencias van en violeta.
@@ -63,6 +76,15 @@ CAT_COMENTARIO = {
     "verosimilitud", "voz", "punto-de-vista", "claridad", "duda",
     "ambiguedad", "logica", "incertidumbre",
 }
+# Naranja: ni error ni capricho. Lo que la norma deja elegir (o admite de dos
+# maneras) pero toca la ortografia o el sentido de la frase: el autor decide,
+# pero decidiendo sobre algo que afecta a como se lee, no a como suena.
+CAT_RECOMENDACION = {
+    "puntuacion",  # coma, punto y coma o punto donde la norma admite los tres
+    "grafia",      # variante admitida usada de dos maneras en la misma novela
+    "sentido",     # correcta, pero a primera lectura dice otra cosa
+    "gramatica",   # construccion que la norma tolera pero censura o deja opcional
+}
 # Violeta: opcional. Lo que el autor puede o no querer tocar, incluida la
 # palabra que sonaria mejor. Nunca contra la voz, la oralidad o el lexico de la
 # novela: eso no se marca en ningun color.
@@ -75,7 +97,19 @@ CAT_SUGERENCIA = {
     "reiteracion",       # una idea o un dato que ya se conto, en el capitulo o antes
     "sobreexplicacion",  # explicar lo que ya se mostro o el lector puede deducir
 }
-COLOR = {"correccion": ROJO, "supresion": ROJO, "comentario": AZUL, "sugerencia": VIOLETA}
+COLOR = {"correccion": ROJO, "supresion": ROJO, "comentario": AZUL,
+         "recomendacion": NARANJA, "sugerencia": VIOLETA}
+SUBRAYADO = {"recomendacion": WD_UNDERLINE.WAVY, "sugerencia": WD_UNDERLINE.DOTTED}
+# Etiqueta del nivel. En el margen solo se rotulan los dos opcionales (al rojo y
+# al azul los distingue el color y la forma); en el cuerpo se rotulan los cuatro,
+# porque ahi la nota va suelta y sin ella no se sabe de que nivel es.
+PREFIJO = {"recomendacion": "RECOMENDACIÓN", "sugerencia": "SUGERENCIA"}
+PREFIJO_INLINE = {**PREFIJO, "correccion": "CORRECCIÓN", "supresion": "SUPRESIÓN",
+                  "comentario": "COMENTARIO"}
+# Nombre del nivel, para el recuento por categoria de la portada: 'puntuacion' y
+# 'gramatica' viven en dos niveles, asi que sin el nombre el recuento enganaria.
+NIVEL = {"correccion": "rojo", "supresion": "rojo", "comentario": "azul",
+         "recomendacion": "naranja", "sugerencia": "violeta"}
 
 
 class ErrorDeMarcas(Exception):
@@ -98,6 +132,28 @@ def localizar(texto: str, buscar: str, ocurrencia: int) -> tuple[int, int]:
                 f"(aparece {total} vez/veces en el parrafo)"
             )
     return pos, pos + len(buscar)
+
+
+# La norma (Ortografia de la RAE, 2010) admite coma, punto y coma o punto entre
+# oraciones yuxtapuestas: canjearlos es preferencia del autor, no correccion. El
+# *comma splice* es una falta del ingles, no del espanol.
+CANJES_OPCIONALES = ({",", ";"}, {",", "."}, {";", "."})
+
+
+def canje_de_yuxtaposicion(buscar: str, propuesta: str) -> bool:
+    """True si el unico cambio entre los dos es canjear , ; y . entre si.
+
+    Se exceptua la puntuacion de dialogo, donde la raya manda y si es normativa.
+    """
+    if not buscar or not propuesta or RAYA in buscar or RAYA in propuesta:
+        return False
+
+    def plano(s: str) -> str:
+        return s.replace(";", ",").replace(".", ",").lower()
+
+    if buscar == propuesta or plano(buscar) != plano(propuesta):
+        return False
+    return any({a, b} in CANJES_OPCIONALES for a, b in zip(buscar, propuesta) if a != b)
 
 
 def etiqueta(categoria: str) -> str:
@@ -140,6 +196,9 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
         if tipo in TIPOS_CORRECCION and categoria not in CAT_CORRECCION:
             if categoria in CAT_SUGERENCIA or categoria == "estilo":
                 destino = "es una preferencia: va como sugerencia opcional (tipo 'sugerencia', violeta)"
+            elif categoria in CAT_RECOMENDACION:
+                destino = ("la norma admite mas de una opcion ahi: va como recomendacion "
+                           "(tipo 'recomendacion', naranja)")
             elif categoria in CAT_COMENTARIO:
                 destino = "exige criterio: va como comentario (tipo 'comentario', azul)"
             else:
@@ -150,11 +209,24 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
                 f"Ver criterios-correccion.md, principio rector."
             )
             continue
+        if tipo == "recomendacion" and categoria not in CAT_RECOMENDACION:
+            errores.append(
+                f"{ref}: una recomendacion no puede ser de categoria '{categoria}'. Categorias de "
+                f"recomendacion: {', '.join(sorted(CAT_RECOMENDACION))}. El naranja es para lo que "
+                f"la norma deja elegir pero afecta a la lectura. "
+                + ("Lo que una norma resuelve va en rojo (correccion)."
+                   if categoria in CAT_CORRECCION else
+                   "Lo que suena mejor va en violeta (sugerencia); lo que exige detenerse, en azul.")
+            )
+            continue
         if tipo == "sugerencia" and categoria not in CAT_SUGERENCIA:
             errores.append(
                 f"{ref}: una sugerencia no puede ser de categoria '{categoria}'. Categorias de "
                 f"sugerencia: {', '.join(sorted(CAT_SUGERENCIA))}. "
-                + ("Lo objetivo va en rojo (correccion); lo que exige detenerse, en azul (comentario)."
+                + ("Si la norma deja elegir pero afecta a la lectura, va en naranja "
+                   "(tipo 'recomendacion')."
+                   if categoria in CAT_RECOMENDACION else
+                   "Lo objetivo va en rojo (correccion); lo que exige detenerse, en azul (comentario)."
                    if categoria in CAT_CORRECCION | CAT_COMENTARIO else
                    "Si es cambiar una palabra por otra mejor, la categoria es 'lexico'.")
             )
@@ -172,7 +244,7 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
         try:
             if buscar:
                 inicio, fin = localizar(parrafo["texto"], buscar, int(bruta.get("ocurrencia", 1)))
-            elif tipo in ("comentario", "sugerencia"):
+            elif tipo in TIPOS_ANOTACION:
                 inicio, fin = 0, len(parrafo["texto"])  # nota a todo el parrafo
             else:
                 raise ErrorDeMarcas("una correccion o supresion necesita 'buscar'")
@@ -184,11 +256,34 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
             errores.append(f"{ref}: una correccion necesita 'propuesta' "
                            f"(para borrar sin sustituir usa tipo 'supresion')")
             continue
+        # Guardarrail del punto y coma: en rojo solo va la puntuacion normativa.
+        # Donde la norma admite coma, punto y coma o punto, elige el autor.
+        propuesta_txt = str(bruta.get("propuesta", ""))
+        if tipo in TIPOS_CORRECCION and ";" in propuesta_txt and ";" not in (buscar or ""):
+            errores.append(
+                f"{ref}: una correccion en rojo no puede introducir un punto y coma "
+                f"({buscar!r} -> {propuesta_txt!r}). Entre oraciones yuxtapuestas la norma "
+                f"admite coma, punto y coma o punto, asi que elige el autor. Si la frase es "
+                f"larga, lleva comas dentro y obliga a releer, va como 'recomendacion' (naranja, "
+                f"categoria 'puntuacion'); si no, no va. Si lo que corriges es puntuacion "
+                f"de dialogo, el anclaje tiene que incluir la raya: ahi si es normativa. "
+                f"Ver criterios-correccion.md, apartado 3, Puntuacion."
+            )
+            continue
+        if tipo in TIPOS_CORRECCION and canje_de_yuxtaposicion(buscar or "", propuesta_txt):
+            errores.append(
+                f"{ref}: canjear {buscar!r} por {propuesta_txt!r} no es un error: entre "
+                f"oraciones yuxtapuestas la coma, el punto y coma y el punto son las tres "
+                f"opciones que la norma deja al autor. Si la frase obliga a releer, va como "
+                f"'recomendacion' (naranja, categoria 'puntuacion'); si no, no va. "
+                f"Ver criterios-correccion.md, apartado 3, Puntuacion."
+            )
+            continue
         if tipo == "comentario" and not str(bruta.get("texto", "")).strip():
             errores.append(f"{ref}: un comentario necesita 'texto'")
             continue
-        if tipo == "sugerencia" and not str(bruta.get("nota", "")).strip():
-            errores.append(f"{ref}: una sugerencia necesita 'nota': el motivo es lo que le "
+        if tipo in TIPOS_MARCADAS and not str(bruta.get("nota", "")).strip():
+            errores.append(f"{ref}: una {tipo} necesita 'nota': el motivo es lo que le "
                            f"permite al autor decidir si la quiere")
             continue
 
@@ -236,6 +331,18 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
     avisos.extend(f"OMITIDA {c} (se conserva la primera)" for c in choques)
     marcas = [m for m in marcas if id(m) not in descartadas]
 
+    # Balance del punto y coma: el autor pidio expresamente no abusar de el, asi
+    # que un capitulo lleno de sugerencias que lo proponen avisa.
+    semis = [m for m in marcas if m["tipo"] in TIPOS_MARCADAS
+             and ";" in str(m["propuesta"]) and ";" not in m["buscar"]]
+    if len(semis) > 3:
+        avisos.append(
+            f"{len(semis)} marcas proponen punto y coma en el mismo capitulo. "
+            f"No se propone por defecto: quedate con las frases largas, con comas dentro, "
+            f"que de verdad obligan a releer, y prefiere el punto cuando baste "
+            f"(criterios-correccion.md, apartado 3)."
+        )
+
     agrupadas: dict[int, list[dict]] = {}
     for n, m in enumerate(marcas, start=1):
         m["n"] = n
@@ -266,7 +373,7 @@ def nota_inline(doc: Document, marca: dict, cuerpo: str, cita: str) -> None:
     visualmente separado del texto del autor, en el color de su nivel.
     """
     color = COLOR[marca["tipo"]]
-    prefijo = "SUGERENCIA" if marca["tipo"] == "sugerencia" else "COMENTARIO"
+    prefijo = PREFIJO_INLINE.get(marca["tipo"], "COMENTARIO")
     par = doc.add_paragraph()
     par.paragraph_format.left_indent = Cm(1.0)
     par.paragraph_format.space_before = Pt(2)
@@ -298,7 +405,7 @@ def numero_al_margen(p, n: int) -> None:
     run.font.color.rgb = GRIS
 
 
-def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
+def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], revisor: str,
                     iniciales: str, avisos: list[str], modo: str = "margen",
                     numerar: bool = True) -> None:
     texto = parrafo["texto"]
@@ -318,9 +425,12 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             numero_al_margen(p, parrafo["id"])
 
     correcciones = [m for m in grupo if m["tipo"] in TIPOS_CORRECCION]
-    # Comentarios y sugerencias se anclan igual: envuelven tramos del texto.
-    comentarios = [m for m in grupo if m["tipo"] in ("comentario", "sugerencia")]
-    sugerencias = [m for m in comentarios if m["tipo"] == "sugerencia"]
+    # Las anotaciones se anclan igual: envuelven tramos del texto sin tocarlo.
+    comentarios = [m for m in grupo if m["tipo"] in TIPOS_ANOTACION]
+    # Recomendaciones y sugerencias pintan ademas el fragmento. Si las dos
+    # cubren el mismo tramo manda la naranja, que es el nivel mas alto.
+    marcadas = sorted((m for m in comentarios if m["tipo"] in TIPOS_MARCADAS),
+                      key=lambda m: TIPOS_MARCADAS.index(m["tipo"]))
 
     # Un anclaje no puede partir una correccion: se ensancha.
     for c in comentarios:
@@ -353,18 +463,20 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
                 run.font.size = Pt(14)
             elif tipo_p == "separador":
                 run.font.color.rgb = GRIS
-            # Fragmento de una sugerencia anclada a una frase (no al parrafo
-            # entero): violeta con subrayado punteado, sin tachar nada.
-            if any(sg["inicio"] <= ini and fin <= sg["fin"] and sg["anclada"] for sg in sugerencias):
-                run.font.color.rgb = VIOLETA
-                run.font.underline = WD_UNDERLINE.DOTTED
+            # Fragmento de una marca anclada a una frase (no al parrafo entero):
+            # naranja ondulado o violeta punteado, sin tachar nada.
+            cubre = next((mk for mk in marcadas if mk["anclada"]
+                          and mk["inicio"] <= ini and fin <= mk["fin"]), None)
+            if cubre is not None:
+                run.font.color.rgb = COLOR[cubre["tipo"]]
+                run.font.underline = SUBRAYADO[cubre["tipo"]]
             runs = [run]
-            # La propuesta de la sugerencia, entre corchetes, justo detras.
-            for sg in sugerencias:
-                if sg["anclada"] and sg["fin"] == fin and sg["propuesta"]:
-                    prop = p.add_run(f" [{sg['propuesta']}]")
+            # La propuesta, entre corchetes, justo detras y en su color.
+            for mk in marcadas:
+                if mk["anclada"] and mk["fin"] == fin and mk["propuesta"]:
+                    prop = p.add_run(f" [{mk['propuesta']}]")
                     prop.italic = True
-                    prop.font.color.rgb = VIOLETA
+                    prop.font.color.rgb = COLOR[mk["tipo"]]
                     runs.append(prop)
             tramos.append((ini, fin, runs))
             continue
@@ -378,11 +490,11 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             nuevo.bold = True
             nuevo.font.color.rgb = ROJO
             runs.append(nuevo)
-        for sg in sugerencias:  # una sugerencia ensanchada que acaba aqui
-            if sg["anclada"] and sg["fin"] == fin and sg["propuesta"]:
-                prop = p.add_run(f" [{sg['propuesta']}]")
+        for mk in marcadas:  # una marca ensanchada que acaba aqui
+            if mk["anclada"] and mk["fin"] == fin and mk["propuesta"]:
+                prop = p.add_run(f" [{mk['propuesta']}]")
                 prop.italic = True
-                prop.font.color.rgb = VIOLETA
+                prop.font.color.rgb = COLOR[mk["tipo"]]
                 runs.append(prop)
         tramos.append((ini, fin, runs))
 
@@ -391,7 +503,7 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             if marca["tipo"] == "correccion":
                 cuerpo += f"  [propuesta: {marca['propuesta']}]"
             if modo in ("margen", "ambos"):
-                comentar(doc, runs, marca, cuerpo, autor, iniciales)
+                comentar(doc, runs, marca, cuerpo, revisor, iniciales)
             pendientes.append((marca, cuerpo, texto[ini:fin]))
 
     for c in comentarios:
@@ -399,12 +511,13 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
         if not dentro:
             dentro = tramos or [(0, 0, [p.add_run("")])]
         runs = dentro[0][2] + dentro[-1][2]
-        if c["tipo"] == "sugerencia":
-            cuerpo = c["nota"] + (f"  [propuesta opcional: {c['propuesta']}]" if c["propuesta"] else "")
+        if c["tipo"] in TIPOS_MARCADAS:
+            etiq = "propuesta recomendada" if c["tipo"] == "recomendacion" else "propuesta opcional"
+            cuerpo = c["nota"] + (f"  [{etiq}: {c['propuesta']}]" if c["propuesta"] else "")
         else:
             cuerpo = c["texto"]
         if modo in ("margen", "ambos"):
-            comentar(doc, runs, c, cuerpo, autor, iniciales)
+            comentar(doc, runs, c, cuerpo, revisor, iniciales)
         pendientes.append((c, cuerpo, texto[c["inicio"]:c["fin"]]))
 
     if modo in ("inline", "ambos"):
@@ -412,11 +525,11 @@ def parrafo_marcado(doc: Document, parrafo: dict, grupo: list[dict], autor: str,
             nota_inline(doc, marca, cuerpo, cita)
 
 
-def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, autor: str, iniciales: str) -> None:
-    comentario = doc.add_comment([runs[0], runs[-1]], text="", author=autor, initials=iniciales)
+def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, revisor: str, iniciales: str) -> None:
+    comentario = doc.add_comment([runs[0], runs[-1]], text="", author=revisor, initials=iniciales)
     par = comentario.paragraphs[0] if comentario.paragraphs else comentario.add_paragraph()
     color = COLOR[marca["tipo"]]
-    prefijo = "SUGERENCIA · " if marca["tipo"] == "sugerencia" else ""
+    prefijo = (PREFIJO[marca["tipo"]] + " · ") if marca["tipo"] in PREFIJO else ""
     cab = par.add_run(f"#{marca['n']} {prefijo}{etiqueta(marca['categoria'])}")
     cab.bold = True
     cab.font.color.rgb = color
@@ -424,7 +537,7 @@ def comentar(doc: Document, runs: list, marca: dict, cuerpo: str, autor: str, in
     resto.font.color.rgb = color
 
 
-def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, autor: str) -> None:
+def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, revisor: str) -> None:
     meta_f = fuente["meta"]
     meta_m = marcas_json.get("meta", {})
     todas = [m for g in agrupadas.values() for m in g]
@@ -439,6 +552,7 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
     st.alignment = WD_ALIGN_PARAGRAPH.CENTER
     rs = st.add_run(" · ".join(x for x in [
         meta_m.get("novela", ""),
+        meta_m.get("autor", ""),
         meta_m.get("capitulo") or meta_f.get("titulo", ""),
         meta_m.get("revision", "v1"),
         meta_m.get("fecha") or date.today().isoformat(),
@@ -450,19 +564,21 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
     tabla.style = "Table Grid"
     correcciones = [m for m in todas if m["tipo"] in TIPOS_CORRECCION]
     comentarios = [m for m in todas if m["tipo"] == "comentario"]
+    recomendaciones = [m for m in todas if m["tipo"] == "recomendacion"]
     sugerencias = [m for m in todas if m["tipo"] == "sugerencia"]
     palabras = meta_f.get("total_palabras", 0) or 1
     filas = [
         ("Palabras revisadas", f"{meta_f.get('total_palabras', 0)} en {meta_f.get('total_parrafos', 0)} párrafos"),
         ("Correcciones en rojo", str(len(correcciones))),
         ("Comentarios en azul", str(len(comentarios))),
+        ("Recomendaciones en naranja", str(len(recomendaciones))),
         ("Sugerencias opcionales en violeta", str(len(sugerencias))),
         ("Densidad", f"{len(todas) * 1000 / palabras:.1f} marcas por 1000 palabras"),
         ("Fuente", ", ".join(d["nombre"] for d in meta_f.get("documentos", []))),
         ("Huella del texto revisado", meta_f.get("sha256", "")[:16]),
     ]
-    for cat, grupo in sorted(agrupar_por_categoria(todas).items()):
-        filas.append((f"  · {etiqueta(cat).lower()}", str(len(grupo))))
+    for (nivel, cat), grupo in sorted(agrupar_por_categoria(todas).items()):
+        filas.append((f"  · {etiqueta(cat).lower()} ({nivel})", str(len(grupo))))
     for clave, valor in filas:
         fila = tabla.add_row().cells
         fila[0].text = clave
@@ -485,6 +601,11 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
         ("En azul", AZUL, True),
         (", observaciones que merecen que te detengas: continuidad, verosimilitud histórica comprobada, "
          "ambigüedad real, lógica narrativa, caracterización. ", None, False),
+        ("En naranja", NARANJA, True),
+        (", recomendaciones: lo que la norma deja elegir pero afecta a como se lee (puntuación "
+         "opcional entre oraciones, una grafía admitida que la novela usa de dos maneras, una frase "
+         "correcta que a primera lectura dice otra cosa). El fragmento va subrayado en ondulado; "
+         "decides tú, pero decides sobre la claridad, no sobre el gusto. ", None, False),
         ("En violeta", VIOLETA, True),
         (", sugerencias opcionales: cacofonías, repeticiones cercanas, redacción, ritmo, la palabra que "
          "podría sonar mejor, ideas que ya se contaron y explicaciones de más. El fragmento va subrayado en punteado y la propuesta, si la hay, entre "
@@ -500,7 +621,7 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
 
     av = doc.add_paragraph()
     rav = av.add_run(
-        f"Este documento no sustituye al manuscrito: es una propuesta de {autor}. "
+        f"Este documento no sustituye al manuscrito: es una propuesta de {revisor}. "
         "Nada se ha aplicado en Scrivener; las correcciones las decides y las haces tú."
     )
     rav.italic = True
@@ -514,10 +635,11 @@ def portada(doc: Document, fuente: dict, marcas_json: dict, agrupadas: dict, aut
         rn.font.color.rgb = GRIS
 
 
-def agrupar_por_categoria(marcas: list[dict]) -> dict[str, list[dict]]:
-    salida: dict[str, list[dict]] = {}
+def agrupar_por_categoria(marcas: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    """Agrupa por (nivel, categoria): 'puntuacion' en rojo y en naranja no son lo mismo."""
+    salida: dict[tuple[str, str], list[dict]] = {}
     for m in marcas:
-        salida.setdefault(m["categoria"], []).append(m)
+        salida.setdefault((NIVEL[m["tipo"]], m["categoria"]), []).append(m)
     return salida
 
 
@@ -533,6 +655,9 @@ def texto_derecha(m: dict) -> str:
         return f"→ {m['propuesta']}{nota}"
     if m["tipo"] == "supresion":
         return f"suprimir{nota}"
+    if m["tipo"] == "recomendacion":
+        return (f"recomendado: → {m['propuesta']}{nota}" if m["propuesta"]
+                else f"recomendado: {m['nota']}")
     if m["tipo"] == "sugerencia":
         return (f"opcional: → {m['propuesta']}{nota}" if m["propuesta"]
                 else f"opcional: {m['nota']}")
@@ -663,8 +788,10 @@ def main() -> int:
 
     fuente = json.loads(Path(args.fuente).read_text(encoding="utf-8"))
     marcas_json = json.loads(Path(args.marcas).read_text(encoding="utf-8"))
-    autor = args.autor or marcas_json.get("meta", {}).get("revisor") or "pubia"
-    iniciales = "".join(w[0] for w in autor.split()[:2]).upper() or "PB"
+    # El que firma los comentarios. No confundir con meta["autor"], que es el
+    # autor de la novela y va en la portada.
+    revisor = args.autor or marcas_json.get("meta", {}).get("revisor") or "pubia"
+    iniciales = "".join(w[0] for w in revisor.split()[:2]).upper() or "PB"
 
     avisos: list[str] = []
     try:
@@ -677,7 +804,7 @@ def main() -> int:
 
     doc = Document()
     estilo_base(doc, args.tipografia, args.cuerpo)
-    portada(doc, fuente, marcas_json, agrupadas, autor)
+    portada(doc, fuente, marcas_json, agrupadas, revisor)
 
     doc.add_page_break()
 
@@ -686,7 +813,7 @@ def main() -> int:
         if parrafo["documento"] != documento_actual and documento_actual is not None:
             doc.add_page_break()
         documento_actual = parrafo["documento"]
-        parrafo_marcado(doc, parrafo, agrupadas.get(parrafo["id"], []), autor, iniciales, avisos,
+        parrafo_marcado(doc, parrafo, agrupadas.get(parrafo["id"], []), revisor, iniciales, avisos,
                         args.comentarios, numerar=not args.sin_numeros)
 
     tabla_resumen(doc, agrupadas)
@@ -720,9 +847,11 @@ def main() -> int:
     total = sum(len(g) for g in agrupadas.values())
     print(f"OK  {salida}")
     cuenta = {t: sum(1 for g in agrupadas.values() for m in g if m["tipo"] in t)
-              for t in (("correccion", "supresion"), ("comentario",), ("sugerencia",))}
+              for t in (("correccion", "supresion"), ("comentario",),
+                        ("recomendacion",), ("sugerencia",))}
     print(f"    marcas aplicadas: {total}  (rojo {cuenta[('correccion', 'supresion')]}, "
-          f"azul {cuenta[('comentario',)]}, violeta {cuenta[('sugerencia',)]})")
+          f"azul {cuenta[('comentario',)]}, naranja {cuenta[('recomendacion',)]}, "
+          f"violeta {cuenta[('sugerencia',)]})")
     print(f"    marcas resueltas: {sidecar}")
     print(f"    comentarios: {args.comentarios}"
           + ("  ·  con impresión como lector" if args.impresion else ""))

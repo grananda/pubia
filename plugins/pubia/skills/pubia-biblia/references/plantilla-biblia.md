@@ -182,15 +182,22 @@ detecte cuándo se vuelve a contar. No es lo que saben los personajes (eso está
   equivalentes peninsulares.
 
 ## Grafía canónica
+Incluye las variantes que la norma admite por igual: la novela elige una, y
+`pubia revisa` solo la recomienda (naranja, `grafia`) mientras conviven las dos.
+
 | Forma correcta | Variantes vistas en el texto | Nota |
 |---|---|---|
-| Almenara | «Almenarra» (cap. 9) | corregir la variante |
+| Almenara | «Almenarra» (cap. 9) | corregir la variante: es un nombre ya establecido |
+| septiembre | «setiembre» (cap. 12) | las dos son correctas; la novela usa septiembre |
 
 ## Términos propios de la novela
 - *candil de patio*: no es un farol; el autor lo usa así desde cap. 1. **No corregir.**
 
 ## Convenciones tipográficas de la novela
 - Diálogo con raya `—`, sin espacio tras la apertura.
+- Coma entre oraciones yuxtapuestas: convención admitida de la novela. **No corregir**
+  ni canjear por punto y coma; como mucho, recomendación naranja si la frase es larga,
+  lleva comas dentro y obliga a releer.
 - Pensamiento en cursiva, sin comillas.
 - Cifras: años en cifras; cantidades por debajo de cien, en letra.
 
@@ -214,6 +221,9 @@ Lo que ya se propuso y el autor rechazó. `pubia revisa` no vuelve a marcarlo.
 
 ## Reglas permanentes
 - No volver a marcar la repetición de «cuello» en el cap. 12: es intencionada.
+- La coma entre oraciones yuxtapuestas no se marca en rojo ni se cambia por punto y
+  coma (2026-12-11). El punto y coma no se propone por defecto: solo como recomendación
+  naranja en frases largas, con comas dentro, que obligan a releer.
 ```
 
 ---

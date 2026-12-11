@@ -78,6 +78,7 @@ def rondas(revisiones: Path) -> list[dict]:
             "cerrada": decisiones is not None,
             "rojo": sum(1 for m in marcas if m.get("tipo") in ROJO),
             "azul": sum(1 for m in marcas if m.get("tipo") == "comentario"),
+            "naranja": sum(1 for m in marcas if m.get("tipo") == "recomendacion"),
             "violeta": sum(1 for m in marcas if m.get("tipo") == "sugerencia"),
             "rojo_pendiente": pendientes,
         })
@@ -120,7 +121,8 @@ def main() -> int:
                 estado = "PENDIENTE"
             else:
                 estado = "CERRADA"
-            detalle = (f"{etiqueta}  rojo {ronda['rojo']} · azul {ronda['azul']} · violeta {ronda['violeta']}"
+            detalle = (f"{etiqueta}  rojo {ronda['rojo']} · azul {ronda['azul']}"
+                       + f" · naranja {ronda['naranja']} · violeta {ronda['violeta']}"
                        + (f"  · {ronda['rojo_pendiente']} rojo(s) sin resolver" if ronda["rojo_pendiente"] else "")
                        + ("" if ronda["fuente_conocida"] else "  · huella de la ronda desconocida"))
         filas.append({"documento": nombre, "palabras": doc.get("palabras", 0), "estado": estado,
