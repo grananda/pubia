@@ -16,9 +16,11 @@ minuscula tras punto, conectores sin coma, vocativos sin coma, comillas,
 parentesis o rayas de inciso desparejados.
 
 Es un suelo, no un techo: lo que necesita entender la frase (coma entre sujeto y
-verbo, relativo explicativo, coma entre dos oraciones) lo sigue buscando la
-pasada de puntuacion. Y es una lista de candidatos, no de errores: cada uno se
-resuelve, marcandolo en rojo o descartandolo con su motivo.
+verbo, relativo explicativo) lo sigue buscando la pasada de puntuacion. Y es una
+lista de candidatos, no de errores: cada uno se resuelve, marcandolo en rojo o
+descartandolo con su motivo. Solo busca lo normativo, asi que ningun candidato es
+naranja: la coma entre dos oraciones yuxtapuestas no se busca aqui ni se corrige,
+porque la norma admite coma, punto y coma o punto y ahi elige el autor.
 
 Uso, desde la carpeta de la novela:
   uv run revisar_puntuacion.py --fuente revisiones/cap-12/cap-12-v2.fuente.json \

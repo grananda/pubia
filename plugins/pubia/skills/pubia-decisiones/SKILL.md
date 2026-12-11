@@ -3,7 +3,7 @@ name: pubia-decisiones
 description: PUBIA skill. Closes the loop of a revision via the command `pubia decisiones`: finds out which suggestions the author accepted and which they rejected, and records the rejections in biblia/decisiones.md so the corrector never marks them again. It reads the Decision column of the revision .docx if the author filled it in in Word, and/or re-extracts the manuscript after the manual corrections and deduces mark by mark whether the original text is still there or the proposal already made it in. The author can also just say it in chat ("rechazo la 2 y la 3"). Rejections become permanent rules, with their reason, so that recurring decisions about voice and style stop being re-litigated on every pass. Use when the user says "pubia decisiones", "ya he corregido el capitulo", "rechazo estas sugerencias", "apunta que esto no se toca", "esto es intencionado", or similar.
 metadata:
   author: Julio Fernández
-  version: "0.3.6"
+  version: "0.4.0"
 ---
 
 # pubia-decisiones (PUBIA)
@@ -67,8 +67,10 @@ In `biblia/decisiones.md`:
   - `«candil de patio» es lexico de la novela, no un error.`
   - `La culpa de Marta es el tema del cap. 9: no marcar su vuelta como reiteracion.` (also add it to *Temas y motivos* in `tramas.md`, now confirmed)
   - A rule must be checkable by reading it, and narrow enough not to blind the corrector to real errors. If a rejection is one-off and local, record only the row, not a rule.
-- **Violet suggestions are optional.** One the author left as it was is *descartada*, not rejected: count it, do not record a row or a rule. Only when the author says why (`no, es un leitmotiv`) or the same kind keeps being discarded (every `repeticion` of *tierra*, chapter after chapter) does it become a rule: `No sugerir la repeticion de «tierra»: es leitmotiv.`
+- **Orange recommendations and violet suggestions are optional.** One the author left as it was is *descartada*, not rejected: count it, do not record a row or a rule. Only when the author says why (`no, es un leitmotiv`) or the same kind keeps being discarded (every `repeticion` of *tierra*, chapter after chapter) does it become a rule: `No sugerir la repeticion de «tierra»: es leitmotiv.`
 - **Nothing about accepted suggestions**, beyond a count. The bible is not a scoreboard; what the corrector needs to remember is what *not* to say again.
+
+- **An orange `grafia` is a decision about canon, not a rejection.** When the author picks one of the two admitted spellings (*septiembre* over *setiembre*), write it into `biblia/lexico-y-estilo.md` under *Grafía canónica*, with the chapter where the other form was. From then on a stray variant is red (`nombre` / `ortografia`), not a recommendation, and the author is not asked again. If they want to keep both, that is a row in `decisiones.md` with the reason.
 
 If a rejection reveals something about the novel's canon (an invented word, a typographic convention, a trait), also send it to the right bible file — or tell the author that `pubia biblia` should absorb it.
 
@@ -87,4 +89,4 @@ It is one chapter, so do it without asking, and say so in the report. If the aut
 
 ## Report back
 
-Short: how many accepted, how many rejected, how many violet suggestions discarded (they will not come back while the passage stays the same), that the chapter is now in the bible, which new permanent rules you wrote, and anything you could not classify and need the author to settle. If the rejection rate is high in one category, say so: the corrector is miscalibrated in that dimension and should ease off next pass. The same goes for violet: if most suggestions are discarded, the next review should raise the bar.
+Short: how many accepted, how many rejected, how many orange recommendations and violet suggestions discarded (they will not come back while the passage stays the same), that the chapter is now in the bible, which new permanent rules you wrote, and anything you could not classify and need the author to settle. If the rejection rate is high in one category, say so: the corrector is miscalibrated in that dimension and should ease off next pass. The same goes for the two optional tiers: if most suggestions are discarded, the next review should raise the bar, and if most recommendations are, the orange threshold is too low.

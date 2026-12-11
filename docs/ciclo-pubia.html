@@ -20,6 +20,8 @@
     --rojo-sombra: rgba(192, 0, 0, 0.07);
     --violeta: #7030A0;
     --violeta-sombra: rgba(112, 48, 160, 0.07);
+    --naranja: #C55A11;
+    --naranja-sombra: rgba(197, 90, 17, 0.07);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -34,6 +36,8 @@
       --rojo-sombra: rgba(239, 130, 119, 0.10);
       --violeta: #C3A3E0;
       --violeta-sombra: rgba(195, 163, 224, 0.10);
+      --naranja: #E8A96B;
+      --naranja-sombra: rgba(232, 169, 107, 0.10);
     }
   }
   :root[data-theme="dark"] {
@@ -48,6 +52,8 @@
     --rojo-sombra: rgba(239, 130, 119, 0.10);
     --violeta: #C3A3E0;
     --violeta-sombra: rgba(195, 163, 224, 0.10);
+    --naranja: #E8A96B;
+    --naranja-sombra: rgba(232, 169, 107, 0.10);
   }
 
   * { box-sizing: border-box; }
@@ -245,9 +251,9 @@
           <!-- N4 pubia revisa -->
           <rect x="340" y="320" width="300" height="106" rx="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"></rect>
           <text class="titulo mono" x="490" y="343" text-anchor="middle" fill="currentColor">pubia revisa</text>
-          <text class="sub" x="490" y="361" text-anchor="middle" fill="var(--slate)">nueve pasadas: variedad, ortografía,</text>
-          <text class="sub" x="490" y="375" text-anchor="middle" fill="var(--slate)">puntuación, gramática, continuidad,</text>
-          <text class="sub" x="490" y="389" text-anchor="middle" fill="var(--slate)">historia, narrativa, voz alta, reiteración</text>
+          <text class="sub" x="490" y="361" text-anchor="middle" fill="var(--slate)">diez pasadas: variedad, ortografía,</text>
+          <text class="sub" x="490" y="375" text-anchor="middle" fill="var(--slate)">puntuación, grafía y sentido, gramática,</text>
+          <text class="sub" x="490" y="389" text-anchor="middle" fill="var(--slate)">continuidad, historia, narrativa, voz alta, reiteración</text>
           <text class="sub mono" x="490" y="410" text-anchor="middle" fill="currentColor">marcas.json + impresion.md</text>
 
           <line x1="490" y1="426" x2="490" y2="460" stroke="currentColor" stroke-width="1.4" marker-end="url(#f1-punta)"></line>
@@ -318,12 +324,12 @@
   </section>
 
   <section>
-    <h2>Qué va en rojo, en azul y en violeta</h2>
-    <p class="intro">El principio rector es no escribir por el autor, y se sostiene en tres preguntas, en orden: ¿lo zanja la norma?, ¿obliga a detenerse?, ¿hay algo que el autor podría querer cambiar? En rojo solo lo crucial; lo opcional va en violeta y el autor lo toma o lo deja. Hasta la palabra que sonaría mejor tiene su sitio, en violeta; lo que muere en la última salida es lo que hace la voz del autor.</p>
+    <h2>Qué va en rojo, en azul, en naranja y en violeta</h2>
+    <p class="intro">El principio rector es no escribir por el autor, y se sostiene en cuatro preguntas, en orden: ¿lo zanja la norma?, ¿obliga a detenerse?, ¿la norma deja elegir pero se lee peor?, ¿hay algo que el autor podría querer cambiar? En rojo solo lo crucial. El naranja es el nivel de lo que no es error ni capricho: donde la norma admite las dos opciones y aun así una se lee sin tropiezo. Lo que muere en la última salida es lo que hace la voz del autor.</p>
 
     <figure>
       <div class="lienzo">
-        <svg class="fig" viewBox="0 0 980 520" role="img" aria-label="Diagrama de decisión: si una norma o un hecho ya establecido zanja el asunto, va en rojo como corrección en línea; si no, si obliga a detenerse va en azul como comentario al margen; si no, si hay algo que el autor podría querer cambiar va en violeta como sugerencia opcional; si no, no se marca nada.">
+        <svg class="fig" viewBox="0 0 980 650" role="img" aria-label="Diagrama de decisión con cuatro salidas: si una norma o un hecho ya establecido zanja el asunto, va en rojo como corrección en línea; si no, si obliga a detenerse va en azul como comentario al margen; si no, si la norma deja elegir pero la lectura se resiente va en naranja como recomendación; si no, si hay algo que el autor podría querer cambiar va en violeta como sugerencia opcional; si no, no se marca nada.">
           <defs>
             <marker id="f2-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
@@ -371,32 +377,51 @@
           <path d="M 344 364 V 386" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#f2-punta)"></path>
           <text class="arista" x="354" y="380" fill="var(--slate)">no</text>
 
-          <rect x="220" y="390" width="248" height="96" rx="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"></rect>
-          <text class="titulo" x="344" y="414" text-anchor="middle" fill="currentColor">¿Podría querer</text>
-          <text class="titulo" x="344" y="431" text-anchor="middle" fill="currentColor">cambiarlo el autor?</text>
-          <text class="sub" x="344" y="452" text-anchor="middle" fill="var(--slate)">cacofonía, repetición cercana, frase</text>
-          <text class="sub" x="344" y="467" text-anchor="middle" fill="var(--slate)">torpe, ritmo, palabra que suena mejor</text>
+          <rect x="220" y="390" width="248" height="104" rx="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"></rect>
+          <text class="titulo" x="344" y="414" text-anchor="middle" fill="currentColor">¿La norma deja elegir,</text>
+          <text class="titulo" x="344" y="431" text-anchor="middle" fill="currentColor">pero se lee peor?</text>
+          <text class="sub" x="344" y="452" text-anchor="middle" fill="var(--slate)">puntuación opcional, grafía admitida</text>
+          <text class="sub" x="344" y="466" text-anchor="middle" fill="var(--slate)">usada de dos maneras, frase que a</text>
+          <text class="sub" x="344" y="480" text-anchor="middle" fill="var(--slate)">primera lectura dice otra cosa</text>
 
-          <path d="M 468 418 C 570 418 590 330 692 330" fill="none" stroke="var(--violeta)" stroke-width="1.8" marker-end="url(#f2-punta)" color="var(--violeta)"></path>
-          <text class="arista" x="566" y="366" fill="var(--violeta)">sí</text>
+          <path d="M 468 420 C 570 420 590 328 692 328" fill="none" stroke="var(--naranja)" stroke-width="1.8" marker-end="url(#f2-punta)" color="var(--naranja)"></path>
+          <text class="arista" x="566" y="362" fill="var(--naranja)">sí</text>
 
-          <rect x="696" y="290" width="270" height="80" rx="2" fill="var(--violeta-sombra)" stroke="var(--violeta)" stroke-width="1.8"></rect>
-          <text class="titulo" x="712" y="314" fill="var(--violeta)">VIOLETA · sugerencia opcional</text>
-          <text class="sub" x="712" y="332" fill="var(--slate)">subrayado punteado, propuesta entre</text>
-          <text class="sub" x="712" y="348" fill="var(--slate)">corchetes: el autor la toma o la deja</text>
-          <text class="sub mono" x="712" y="364" fill="currentColor">cacofonia · repeticion · lexico</text>
+          <rect x="696" y="286" width="270" height="84" rx="2" fill="var(--naranja-sombra)" stroke="var(--naranja)" stroke-width="1.8"></rect>
+          <text class="titulo" x="712" y="310" fill="var(--naranja)">NARANJA · recomendación</text>
+          <text class="sub" x="712" y="328" fill="var(--slate)">subrayado ondulado y propuesta entre</text>
+          <text class="sub" x="712" y="344" fill="var(--slate)">corchetes: decides sobre la claridad</text>
+          <text class="sub mono" x="712" y="362" fill="currentColor">puntuacion · grafia · sentido · gramatica</text>
 
-          <path d="M 468 466 C 570 470 600 458 692 458" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#f2-punta)"></path>
-          <text class="arista" x="566" y="482" fill="var(--slate)">no</text>
+          <path d="M 344 494 V 516" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#f2-punta)"></path>
+          <text class="arista" x="354" y="510" fill="var(--slate)">no</text>
 
-          <rect x="696" y="420" width="270" height="76" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"></rect>
-          <text class="titulo" x="712" y="444" fill="currentColor">No se marca</text>
-          <text class="sub" x="712" y="462" fill="var(--slate)">la voz, la oralidad, el léxico de la novela,</text>
-          <text class="sub" x="712" y="478" fill="var(--slate)">la metáfora atrevida, el lenguaje duro</text>
-          <text class="sub" x="712" y="492" fill="var(--slate)">que es caracterización</text>
+          <rect x="220" y="520" width="248" height="96" rx="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"></rect>
+          <text class="titulo" x="344" y="544" text-anchor="middle" fill="currentColor">¿Podría querer</text>
+          <text class="titulo" x="344" y="561" text-anchor="middle" fill="currentColor">cambiarlo el autor?</text>
+          <text class="sub" x="344" y="582" text-anchor="middle" fill="var(--slate)">cacofonía, repetición cercana, frase</text>
+          <text class="sub" x="344" y="597" text-anchor="middle" fill="var(--slate)">torpe, ritmo, palabra que suena mejor</text>
+
+          <path d="M 468 548 C 570 548 590 456 692 456" fill="none" stroke="var(--violeta)" stroke-width="1.8" marker-end="url(#f2-punta)" color="var(--violeta)"></path>
+          <text class="arista" x="566" y="492" fill="var(--violeta)">sí</text>
+
+          <rect x="696" y="416" width="270" height="80" rx="2" fill="var(--violeta-sombra)" stroke="var(--violeta)" stroke-width="1.8"></rect>
+          <text class="titulo" x="712" y="440" fill="var(--violeta)">VIOLETA · sugerencia opcional</text>
+          <text class="sub" x="712" y="458" fill="var(--slate)">subrayado punteado, propuesta entre</text>
+          <text class="sub" x="712" y="474" fill="var(--slate)">corchetes: el autor la toma o la deja</text>
+          <text class="sub mono" x="712" y="490" fill="currentColor">cacofonia · repeticion · lexico</text>
+
+          <path d="M 468 596 C 570 600 600 588 692 588" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#f2-punta)"></path>
+          <text class="arista" x="566" y="612" fill="var(--slate)">no</text>
+
+          <rect x="696" y="542" width="270" height="90" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"></rect>
+          <text class="titulo" x="712" y="566" fill="currentColor">No se marca</text>
+          <text class="sub" x="712" y="584" fill="var(--slate)">la voz, la oralidad, el léxico de la novela,</text>
+          <text class="sub" x="712" y="600" fill="var(--slate)">la metáfora atrevida, el lenguaje duro</text>
+          <text class="sub" x="712" y="616" fill="var(--slate)">que es caracterización</text>
         </svg>
       </div>
-      <figcaption><b>La regla está en el código, no solo en la doctrina.</b> Cada nivel tiene su lista cerrada de categorías y el generador no escribe el documento si una marca se sale de la suya: nada de criterio ni de preferencia en rojo (tampoco una supresión) y nada opcional en azul. Cambiar una palabra por otra mejor es una preferencia: va en violeta, como <code>lexico</code>, y el autor la toma o la deja.</figcaption>
+      <figcaption><b>La regla está en el código, no solo en la doctrina.</b> Cada nivel tiene su lista cerrada de categorías y el generador no escribe el documento si una marca se sale de la suya: nada de criterio ni de preferencia en rojo (tampoco una supresión), nada opcional en azul, y ningún canje de coma por punto y coma en rojo, porque ahí la norma deja elegir al autor. El rojo tacha, el naranja ondula y el violeta puntea: el nivel se distingue también sin color.</figcaption>
     </figure>
   </section>
 
@@ -476,7 +501,7 @@
         </tr>
         <tr>
           <td><code>pubia revisa</code></td>
-          <td>El corrector. Nueve pasadas, investigación con fuentes y el <code>.docx</code> con impresión como lector. Rondas sin límite: cada una compara con la anterior y revisa como nuevo lo que corregiste.</td>
+          <td>El corrector. Diez pasadas, investigación con fuentes y el <code>.docx</code> con impresión como lector. Rondas sin límite: cada una compara con la anterior y revisa como nuevo lo que corregiste.</td>
           <td><code>revisiones/</code></td>
         </tr>
         <tr>

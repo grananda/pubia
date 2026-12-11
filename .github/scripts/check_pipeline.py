@@ -112,6 +112,10 @@ with tempfile.TemporaryDirectory() as tmp:
         {"parrafo": 2, "tipo": "sugerencia", "buscar": "antes de que aclarara",
          "propuesta": "antes del alba", "categoria": "cacofonia",
          "nota": "Tres -a- seguidas tropiezan al leerlo en voz alta."},
+        {"parrafo": 4, "tipo": "recomendacion", "buscar": "almacen, pero nadie se habia movido",
+         "propuesta": "almacen. Nadie se habia movido", "categoria": "puntuacion",
+         "nota": "Son dos oraciones completas: la norma admite las dos, y con punto se lee sin "
+                 "tropiezo. Tu decides."},
     ])
     impresion = t / "impresion.md"
     impresion.write_text("Primer parrafo de la impresion.\n\n- una vineta\n- otra vineta\n",
@@ -135,8 +139,17 @@ with tempfile.TemporaryDirectory() as tmp:
         punteado = [r.text for p in doc.paragraphs for r in p.runs
                     if r.font.underline is not None and r.font.underline is not True
                     and r.font.underline is not False and "DOTTED" in str(r.font.underline)]
-        if comentarios != 5:
-            fallos.append(f"docx: esperaba 5 comentarios reales de Word y hay {comentarios}")
+        ondulado = [r.text for p in doc.paragraphs for r in p.runs
+                    if r.font.underline is not None and r.font.underline is not True
+                    and r.font.underline is not False and "WAVY" in str(r.font.underline)]
+        naranja = [r.text for p in doc.paragraphs for r in p.runs
+                   if r.font.color.rgb is not None and str(r.font.color.rgb) == "C55A11"]
+        if comentarios != 6:
+            fallos.append(f"docx: esperaba 6 comentarios reales de Word y hay {comentarios}")
+        elif ondulado != ["almacen, pero nadie se habia movido"] or (
+                " [almacen. Nadie se habia movido]" not in naranja):
+            fallos.append(f"docx: la recomendacion no sale en naranja ondulado con su propuesta "
+                          f"(ondulado {ondulado}, naranja {naranja})")
         elif punteado != ["antes de que aclarara"] or " [antes del alba]" not in violeta:
             fallos.append(f"docx: la sugerencia no sale en violeta punteado con su propuesta "
                           f"(punteado {punteado}, violeta {violeta})")
@@ -146,10 +159,11 @@ with tempfile.TemporaryDirectory() as tmp:
             fallos.append(f"docx: la impresion como lector no renderiza las vinetas ({vinetas})")
         elif not sidecar.exists():
             fallos.append("docx: no ha escrito el sidecar *.resueltas.json")
-        elif [m["n"] for m in json.loads(sidecar.read_text(encoding="utf-8"))["marcas"]] != [1, 2, 3, 4, 5, 6]:
+        elif [m["n"] for m in json.loads(sidecar.read_text(encoding="utf-8"))["marcas"]] != [1, 2, 3, 4, 5, 6, 7]:
             fallos.append("sidecar: la numeracion #n no es consecutiva por posicion")
         else:
-            hechas.append("comentarios OOXML reales, rojo tachado, violeta punteado, vinetas y sidecar")
+            hechas.append("comentarios OOXML reales, rojo tachado, naranja ondulado, "
+                          "violeta punteado, vinetas y sidecar")
 
         # Numero de parrafo al margen: el id de la fuente, en gris y pequeno,
         # en los parrafos de texto (no en titulos ni separadores).
@@ -207,6 +221,85 @@ with tempfile.TemporaryDirectory() as tmp:
                        "propuesta": "quemado", "categoria": "mejora"}])),
                   "--salida", str(t / "no5.docx")],
                  "no es una categoria objetiva", t / "no5.docx")
+
+    # El punto y coma: la norma deja elegir entre coma, punto y coma y punto
+    # entre oraciones yuxtapuestas, asi que el canje NO es rojo en ningun sentido.
+    espera_fallo("rojo: la coma entre oraciones yuxtapuestas no es error",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "yx.json", [
+                      {"parrafo": 4, "tipo": "correccion", "buscar": "almacen, pero",
+                       "propuesta": "almacen; pero", "categoria": "puntuacion",
+                       "nota": "Dos oraciones completas."}])),
+                  "--salida", str(t / "no9.docx")],
+                 "naranja", t / "no9.docx")
+    espera_fallo("rojo: canjear el punto por coma entre oraciones tampoco",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "yp.json", [
+                      {"parrafo": 2, "tipo": "correccion", "buscar": "aclarara. El olor",
+                       "propuesta": "aclarara, el olor", "categoria": "puntuacion"}])),
+                  "--salida", str(t / "no10.docx")],
+                 "yuxtapuestas", t / "no10.docx")
+    # ...pero la via violeta sigue abierta para la frase que obliga a releer.
+    espera_exito("violeta: el punto y coma si cabe como sugerencia",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "ys.json", [
+                      {"parrafo": 4, "tipo": "sugerencia", "buscar": "almacen, pero",
+                       "propuesta": "almacen; pero", "categoria": "redaccion",
+                       "nota": "La frase es larga y lleva comas dentro."}])),
+                  "--salida", str(t / "ys.docx")])
+    # Y si el capitulo se llena de ellas, avisa.
+    r = espera_exito("violeta: avisa cuando se abusa del punto y coma",
+                     [str(ANOTA), "--fuente", str(fuente),
+                      "--marcas", str(marcas(t / "ym.json", [
+                          {"parrafo": 2, "tipo": "sugerencia", "buscar": "batey antes",
+                           "propuesta": "batey; antes", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 2, "tipo": "sugerencia", "buscar": "quemao le",
+                           "propuesta": "quemao; le", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 4, "tipo": "sugerencia", "buscar": "almacen, pero",
+                           "propuesta": "almacen; pero", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 4, "tipo": "sugerencia", "buscar": "orden de",
+                           "propuesta": "orden; de", "categoria": "redaccion",
+                           "nota": "Frase larga."}])),
+                      "--salida", str(t / "ym.docx")])
+    if r.returncode == 0 and "AVISO" not in r.stdout:
+        fallos.append(f"punto y coma: 4 sugerencias y ningun aviso de abuso\n{r.stdout}")
+
+    # El naranja tiene su propia lista cerrada, y los otros niveles no la invaden.
+    espera_fallo("naranja: categoria de otro nivel",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "nr.json", [
+                      {"parrafo": 2, "tipo": "recomendacion", "buscar": "antes de que aclarara",
+                       "propuesta": "antes del alba", "categoria": "cacofonia",
+                       "nota": "Suena mejor."}])),
+                  "--salida", str(t / "no11.docx")],
+                 "una recomendacion no puede ser de categoria", t / "no11.docx")
+    espera_fallo("naranja: una recomendacion sin motivo",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "ns.json", [
+                      {"parrafo": 4, "tipo": "recomendacion", "buscar": "almacen, pero",
+                       "propuesta": "almacen. Pero", "categoria": "puntuacion"}])),
+                  "--salida", str(t / "no12.docx")],
+                 "necesita 'nota'", t / "no12.docx")
+    # La grafia admitida pero incoherente es naranja, no violeta ni rojo.
+    espera_fallo("naranja: la grafia no es sugerencia violeta",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "ng.json", [
+                      {"parrafo": 2, "tipo": "sugerencia", "buscar": "batey",
+                       "propuesta": "bateyes", "categoria": "grafia",
+                       "nota": "La novela escribe las dos."}])),
+                  "--salida", str(t / "no13.docx")],
+                 "naranja", t / "no13.docx")
+    espera_fallo("naranja: el sentido de la frase no es correccion en rojo",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "nd.json", [
+                      {"parrafo": 4, "tipo": "correccion", "buscar": "nadie se habia movido",
+                       "propuesta": "ninguno se habia movido", "categoria": "sentido",
+                       "nota": "A primera lectura parece otra cosa."}])),
+                  "--salida", str(t / "no14.docx")],
+                 "recomendacion", t / "no14.docx")
 
     # Las conjunciones tienen su categoria de rojo: *y* ante *i-* es *e*.
     espera_exito("rojo: conjuncion",
@@ -401,16 +494,48 @@ with tempfile.TemporaryDirectory() as tmp:
             # Numeracion esperada, por posicion en el texto: #1 comentario a
             # todo el parrafo 2, #2 la sugerencia y #3 el comentario del mismo
             # parrafo, #4 el tratamiento del 3, #5 el verbo y #6 la supresion
-            # del 4. El autor solo aplico el verbo: la sugerencia que dejo tal
-            # cual es "descartada", no "rechazada".
+            # del 4, y #7 la recomendacion naranja del 4. El autor solo aplico
+            # el verbo: la sugerencia y la recomendacion que dejo tal cual son
+            # "descartadas", no "rechazadas".
             esperado = {1: "sin cambios", 2: "descartada", 3: "sin cambios",
-                        4: "rechazada", 5: "aceptada", 6: "rechazada"}
+                        4: "rechazada", 5: "aceptada", 6: "rechazada",
+                        7: "descartada"}
             discrepan = {n: (dec.get(n), v) for n, v in esperado.items() if dec.get(n) != v}
             if discrepan:
                 fallos.append(f"decisiones: deduccion inesperada (obtenido, esperado) -> {discrepan}")
             else:
-                hechas.append("deduccion: 1 aceptada, 2 rechazadas, 1 sugerencia descartada y "
-                              "2 sin cambios, desde el manuscrito corregido")
+                hechas.append("deduccion: 1 aceptada, 2 rechazadas, 1 sugerencia y 1 "
+                              "recomendacion descartadas y 2 sin cambios, desde el "
+                              "manuscrito corregido")
+            # La via principal del autor: rellenar la columna Decision en Word.
+            # Sin esta prueba, el parseo de la tabla del .docx no lo cubre nada.
+            doc_anotado = Document(str(docx))
+            tabla = doc_anotado.tables[-1]
+            escritas = {"2": "no, es la voz de Marta", "5": "sí", "7": "ok, mejor con punto"}
+            for fila in tabla.rows[1:]:
+                valor = escritas.get(fila.cells[0].text.strip())
+                if valor:
+                    fila.cells[-1].text = valor
+            anotado = t / "cap-07-v1-anotado.docx"
+            doc_anotado.save(str(anotado))
+            r = espera_exito("decisiones: columna Decision rellenada en Word",
+                             [str(DECIDE), "--resueltas", str(sidecar), "--docx", str(anotado),
+                              "--salida", str(t / "dec-docx.json")])
+            if r.returncode == 0:
+                filas = json.loads((t / "dec-docx.json").read_text(encoding="utf-8"))["decisiones"]
+                por_n = {f["n"]: (f["decision_autor"], f["nota_autor"]) for f in filas}
+                espera = {2: "rechazada", 5: "aceptada", 7: "aceptada"}
+                mal = {n: por_n.get(n) for n, v in espera.items() if por_n.get(n, ("",))[0] != v}
+                if mal:
+                    fallos.append(f"columna Decision: esperaba {espera} y obtengo {mal}")
+                elif por_n[2][1] != "no, es la voz de Marta":
+                    fallos.append(f"columna Decision: no conserva las palabras del autor ({por_n[2][1]!r})")
+                elif por_n[1][0] != "sin decidir":
+                    fallos.append(f"columna Decision: una celda vacia no es una decision ({por_n[1]})")
+                else:
+                    hechas.append("columna Decision del .docx: si, no con motivo, vacia, "
+                                  "y las palabras del autor intactas")
+
             # Lo dicho en el chat entra en el mismo JSON y manda sobre lo demas.
             r = corre([str(DECIDE), "--resueltas", str(sidecar), "--decision", "4=no, es su voz",
                        "--salida", str(t / "dec-chat.json")])

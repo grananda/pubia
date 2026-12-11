@@ -8,6 +8,7 @@ dice **dónde** y **qué** anotar.
 {
   "meta": {
     "novela": "Almenara",
+    "autor": "Nombre del autor",
     "capitulo": "Capítulo 12 — El regreso",
     "revision": "v1",
     "fecha": "2026-11-09",
@@ -48,6 +49,22 @@ dice **dónde** y **qué** anotar.
       "nota": "Tropieza al leerlo en voz alta."
     },
     {
+      "parrafo": 4,
+      "tipo": "recomendacion",
+      "buscar": "no quedaba nadie en la plaza; el pueblo entero se había encerrado",
+      "propuesta": "no quedaba nadie en la plaza. El pueblo entero se había encerrado",
+      "categoria": "puntuacion",
+      "nota": "Dos oraciones completas y la frase ya lleva tres comas: la norma admite el punto y coma y el punto, y con punto se lee de una pasada."
+    },
+    {
+      "parrafo": 6,
+      "tipo": "recomendacion",
+      "buscar": "setiembre",
+      "propuesta": "septiembre",
+      "categoria": "grafia",
+      "nota": "Las dos son correctas, pero el cap. 4 escribe «septiembre». Elige una y la anoto como grafía canónica."
+    },
+    {
       "parrafo": 2,
       "tipo": "comentario",
       "buscar": "El caballo relinchó",
@@ -69,12 +86,12 @@ dice **dónde** y **qué** anotar.
 | Campo | Obligatorio | Significado |
 |---|---|---|
 | `parrafo` | sí | `id` del párrafo en `*.fuente.json`. |
-| `tipo` | sí | `correccion` o `supresion` (rojo), `comentario` (azul) o `sugerencia` (violeta). |
-| `buscar` | sí en `correccion` y `supresion`; opcional en `comentario` y `sugerencia` | Fragmento **literal** del párrafo. Sin `buscar`, un comentario o una sugerencia anclan el párrafo entero. |
+| `tipo` | sí | `correccion` o `supresion` (rojo), `comentario` (azul), `recomendacion` (naranja) o `sugerencia` (violeta). |
+| `buscar` | sí en `correccion` y `supresion`; opcional en el resto | Fragmento **literal** del párrafo. Sin `buscar`, un comentario, una recomendación o una sugerencia anclan el párrafo entero (y entonces no pintan el fragmento: solo dejan la nota). |
 | `ocurrencia` | no (1) | Cuál de las apariciones de `buscar` en ese párrafo. |
-| `propuesta` | sí en `correccion`; opcional en `sugerencia` | Texto que sustituye a `buscar`. En una sugerencia aparece entre corchetes tras el fragmento, como opción. |
+| `propuesta` | sí en `correccion`; opcional en `recomendacion` y `sugerencia` | Texto que sustituye a `buscar`. En una recomendación o una sugerencia aparece entre corchetes tras el fragmento, como opción. |
 | `categoria` | sí | Ver taxonomía. Sale en el comentario y en la tabla resumen. |
-| `nota` | sí en `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una sugerencia **es** el comentario. |
+| `nota` | sí en `recomendacion` y `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una recomendación o una sugerencia **es** el comentario. |
 | `texto` | sí en `comentario` | El comentario. Es lo que leerá el autor en el margen de Word. |
 | `previa` | no | Si la marca vuelve de una ronda anterior, cuál: `"v1#7"`. No se pinta; pasa al sidecar y a `decisiones.json` para seguir el hilo entre rondas. |
 
@@ -91,11 +108,28 @@ referente ya establecido), `omision` (palabra omitida o duplicada), `paronimo`
 `lexico` **no es categoría de rojo**: cambiar una palabra por otra mejor es una
 preferencia, y las preferencias van en violeta, como sugerencia opcional.
 
+`puntuacion` en rojo es solo lo normativo. El script rechaza una corrección cuyo
+único cambio sea canjear entre sí coma, punto y coma y punto (*esposo, sabía* →
+*esposo; sabía*), y rechaza cualquier corrección que introduzca un punto y coma
+que no estuviera: la norma admite los tres entre oraciones yuxtapuestas, así que
+elige el autor. Si la frase es larga y obliga a releer, va como `recomendacion`
+de `puntuacion`, en naranja. Se exceptúa la puntuación de diálogo, donde la raya
+`—` manda y sí es normativa.
+
 **Comentarios (azul, margen o cuerpo). Umbral alto, exigen detenerse:**
 `continuidad`, `cronologia`, `personaje`, `trama`, `historia` (anacronismo o
 inexactitud **comprobada**), `incertidumbre` (las fuentes no concluyen),
 `verosimilitud` (plausible no demostrable), `ambiguedad`, `claridad`, `logica`,
 `punto-de-vista`, `voz`, `duda`.
+
+**Recomendaciones (naranja). Lo que la norma deja elegir pero afecta a la lectura:**
+`puntuacion` (coma, punto y coma o punto donde la norma admite los tres),
+`grafia` (variante admitida que la novela usa de dos maneras), `sentido` (correcta,
+pero a primera lectura dice otra cosa) y `gramatica` (construcción tolerada pero
+censurada, o con dos concordancias válidas). Necesitan `nota`: que la norma admite
+las dos y por qué una se lee mejor. El fragmento va en naranja con subrayado
+**ondulado** —el rojo tacha y el violeta puntea, así que el nivel se distingue sin
+depender del color— y la propuesta, si la hay, entre corchetes.
 
 **Sugerencias (violeta). Opcionales, el autor las toma o las deja:**
 `cacofonia`, `repeticion` (misma palabra muy cerca, sin función retórica),
@@ -112,7 +146,7 @@ Una `supresion` también es rojo, así que usa **la misma lista cerrada** que un
 incorrecta (`puntuacion`). Borrar una frase porque sobra es criterio: va como
 `sugerencia` de `redaccion`, y el autor decide.
 
-El script lo comprueba en los tres niveles: una marca con una categoría que no es
+El script lo comprueba en los cuatro niveles: una marca con una categoría que no es
 de su nivel —o inventada— no se pinta. Por defecto aborta; con `--tolerante` la
 omite y la lista.
 
@@ -139,7 +173,8 @@ marcada como ajena a la corrección. Texto corrido, con `- ` para listas cortas.
 `--comentarios margen` (por defecto) genera comentarios reales de Word, anclados
 al fragmento, con la etiqueta en el color de su nivel. `inline` los escribe en el
 cuerpo, en cursiva y cuerpo menor, con el formato `COMENTARIO #n CATEGORIA — sobre
-«frase exacta»: explicación` en azul (o `SUGERENCIA #n …` en violeta).
+«frase exacta»: explicación` en el color de su nivel y con su etiqueta
+(`CORRECCIÓN`, `SUPRESIÓN`, `COMENTARIO`, `RECOMENDACIÓN` o `SUGERENCIA`).
 `ambos` hace las dos cosas. La tipografía por defecto es Times New Roman 11.
 
 Cada párrafo de texto lleva su número en el margen izquierdo, pequeño y en gris:
