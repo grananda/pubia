@@ -69,12 +69,12 @@ dice **dónde** y **qué** anotar.
 | Campo | Obligatorio | Significado |
 |---|---|---|
 | `parrafo` | sí | `id` del párrafo en `*.fuente.json`. |
-| `tipo` | sí | `correccion` o `supresion` (rojo), `comentario` (azul) o `sugerencia` (violeta). |
+| `tipo` | sí | `correccion` o `supresion` (rojo), `comentario` (azul), `recomendacion` (naranja) o `sugerencia` (violeta). |
 | `buscar` | sí en `correccion` y `supresion`; opcional en `comentario` y `sugerencia` | Fragmento **literal** del párrafo. Sin `buscar`, un comentario o una sugerencia anclan el párrafo entero. |
 | `ocurrencia` | no (1) | Cuál de las apariciones de `buscar` en ese párrafo. |
-| `propuesta` | sí en `correccion`; opcional en `sugerencia` | Texto que sustituye a `buscar`. En una sugerencia aparece entre corchetes tras el fragmento, como opción. |
+| `propuesta` | sí en `correccion`; opcional en `recomendacion` y `sugerencia` | Texto que sustituye a `buscar`. En una sugerencia aparece entre corchetes tras el fragmento, como opción. |
 | `categoria` | sí | Ver taxonomía. Sale en el comentario y en la tabla resumen. |
-| `nota` | sí en `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una sugerencia **es** el comentario. |
+| `nota` | sí en `recomendacion` y `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una sugerencia **es** el comentario. |
 | `texto` | sí en `comentario` | El comentario. Es lo que leerá el autor en el margen de Word. |
 | `previa` | no | Si la marca vuelve de una ronda anterior, cuál: `"v1#7"`. No se pinta; pasa al sidecar y a `decisiones.json` para seguir el hilo entre rondas. |
 
@@ -95,15 +95,24 @@ preferencia, y las preferencias van en violeta, como sugerencia opcional.
 único cambio sea canjear entre sí coma, punto y coma y punto (*esposo, sabía* →
 *esposo; sabía*), y rechaza cualquier corrección que introduzca un punto y coma
 que no estuviera: la norma admite los tres entre oraciones yuxtapuestas, así que
-elige el autor. Si la frase es larga y obliga a releer, va como `sugerencia` de
-`redaccion`. Se exceptúa la puntuación de diálogo, donde la raya `—` manda y sí
-es normativa.
+elige el autor. Si la frase es larga y obliga a releer, va como `recomendacion`
+de `puntuacion`, en naranja. Se exceptúa la puntuación de diálogo, donde la raya
+`—` manda y sí es normativa.
 
 **Comentarios (azul, margen o cuerpo). Umbral alto, exigen detenerse:**
 `continuidad`, `cronologia`, `personaje`, `trama`, `historia` (anacronismo o
 inexactitud **comprobada**), `incertidumbre` (las fuentes no concluyen),
 `verosimilitud` (plausible no demostrable), `ambiguedad`, `claridad`, `logica`,
 `punto-de-vista`, `voz`, `duda`.
+
+**Recomendaciones (naranja). Lo que la norma deja elegir pero afecta a la lectura:**
+`puntuacion` (coma, punto y coma o punto donde la norma admite los tres),
+`grafia` (variante admitida que la novela usa de dos maneras), `sentido` (correcta,
+pero a primera lectura dice otra cosa) y `gramatica` (construcción tolerada pero
+censurada, o con dos concordancias válidas). Necesitan `nota`: que la norma admite
+las dos y por qué una se lee mejor. El fragmento va en naranja con subrayado
+**ondulado** —el rojo tacha y el violeta puntea, así que el nivel se distingue sin
+depender del color— y la propuesta, si la hay, entre corchetes.
 
 **Sugerencias (violeta). Opcionales, el autor las toma o las deja:**
 `cacofonia`, `repeticion` (misma palabra muy cerca, sin función retórica),

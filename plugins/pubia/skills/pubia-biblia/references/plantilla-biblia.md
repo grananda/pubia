@@ -171,6 +171,9 @@ detecte cuándo se vuelve a contar. No es lo que saben los personajes (eso está
   equivalentes peninsulares.
 
 ## Grafía canónica
+Variantes admitidas por la norma: la novela elige una y `pubia revisa` solo
+recomienda (naranja, `grafia`) cuando aparecen las dos.
+- *setiembre* / **septiembre**: septiembre.
 | Forma correcta | Variantes vistas en el texto | Nota |
 |---|---|---|
 | Almenara | «Almenarra» (cap. 9) | corregir la variante |
@@ -181,7 +184,7 @@ detecte cuándo se vuelve a contar. No es lo que saben los personajes (eso está
 ## Convenciones tipográficas de la novela
 - Diálogo con raya `—`, sin espacio tras la apertura.
 - Coma entre oraciones yuxtapuestas: convención admitida de la novela. **No corregir**
-  ni canjear por punto y coma; como mucho, sugerencia violeta si la frase es larga,
+  ni canjear por punto y coma; como mucho, recomendación naranja si la frase es larga,
   lleva comas dentro y obliga a releer.
 - Pensamiento en cursiva, sin comillas.
 - Cifras: años en cifras; cantidades por debajo de cien, en letra.
@@ -207,8 +210,8 @@ Lo que ya se propuso y el autor rechazó. `pubia revisa` no vuelve a marcarlo.
 ## Reglas permanentes
 - No volver a marcar la repetición de «cuello» en el cap. 12: es intencionada.
 - La coma entre oraciones yuxtapuestas no se marca en rojo ni se cambia por punto y
-  coma (2026-12-11). El punto y coma no se propone por defecto: solo como sugerencia
-  violeta en frases largas, con comas dentro, que obligan a releer.
+  coma (2026-12-11). El punto y coma no se propone por defecto: solo como recomendación
+  naranja en frases largas, con comas dentro, que obligan a releer.
 ```
 
 ---

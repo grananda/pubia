@@ -13,7 +13,7 @@ oralidad, la hipérbole o la desviación deliberada de una colocación habitual
 Antes de cuestionar una frase, leerla dentro del párrafo, del capítulo, de la
 caracterización del personaje y de la continuidad de la novela.
 
-## Los tres niveles
+## Los cuatro niveles
 
 Se decide en este orden, y se para en el primer sí:
 
@@ -30,11 +30,18 @@ comprobada, ambigüedad real, lógica narrativa. No llenar el documento de
 advertencias del tipo «puede funcionar si es deliberado»: si funciona
 razonablemente en su contexto, no se comenta.
 
+**Naranja** (recomendación): ni error ni capricho. Lo que la norma **deja
+elegir** —o admite de dos maneras— pero toca la ortografía o el sentido de la
+frase: la puntuación opcional entre dos oraciones, una grafía admitida que la
+novela usa de dos maneras, una frase correcta que a primera lectura dice otra
+cosa. Decide el autor, igual que en el violeta, pero decide sobre cómo se lee,
+no sobre cómo suena. Ver apartado 9.
+
 **Violeta** (sugerencia opcional): lo que el autor puede querer tocar o no:
 cacofonías, la misma palabra muy cerca sin función retórica, una frase que obliga
 a releer, un ritmo que tropieza, **una palabra que sonaría mejor o sería más
 precisa**. Se dice por qué, se ofrece una propuesta mínima, y se acepta sin
-discusión que el autor la deje. Ver apartado 9.
+discusión que el autor la deje. Ver apartado 10.
 
 **Nada**: lo que hace la voz del autor. La oralidad y el dialecto, el léxico
 regional e inventado, la rareza deliberada, la metáfora o la imagen atrevida, el
@@ -169,15 +176,18 @@ elige el autor.
   ligadas, sobre todo si son breves: *No confiaba en su esposo, sabía que nunca
   actuaría*. Canjear esa coma por punto y coma es una preferencia, no una
   corrección: el *comma splice* es una falta del inglés, no del español.
-  `anota_docx.py` rechaza el canje en rojo y dice por qué.
+  `anota_docx.py` rechaza el canje en rojo y dice por qué: su sitio, cuando lo
+  tiene, es el naranja.
 - **El punto y coma no se propone por defecto.** Solo cuando la frase es larga
-  **y** lleva comas dentro **y** obliga a releer; y entonces en violeta
-  (`redaccion`), con el motivo. Si con un punto basta, se propone el punto: el
+  **y** lleva comas dentro **y** obliga a releer; y entonces en naranja
+  (`puntuacion`), con el motivo. Si con un punto basta, se propone el punto: el
   punto y coma acumulado vuelve el ritmo del capítulo más cortado y formal de lo
   que el autor escribió. Dos o tres sugerencias así por capítulo es el techo
   razonable; si salen muchas más, lo que falla es el umbral, no el texto.
-- Violeta (`redaccion`), solo si dificulta la lectura: esa frase larga; una coma
-  opcional cuya ausencia cambia el sentido a primera vista.
+- Naranja (`puntuacion`), solo si dificulta la lectura: esa frase larga; una coma
+  opcional cuya ausencia cambia el sentido a primera vista. Violeta
+  (`redaccion`) queda para la frase torpe, no para la puntuación que la norma
+  deja elegir.
 - Nada: la puntuación como estilo. Frases largas encadenadas con comas, la
   yuxtaposición, el polisíndeton, el punto que corta en seco, la ausencia de comas
   opcionales: si el texto se entiende y es coherente en el autor, es voz.
@@ -352,7 +362,57 @@ error de continuidad más frecuente y el más dañino.
 
 Lo objetivo (una grafía, un rango) es rojo; lo interpretativo es azul.
 
-## 9. Violeta: sugerencias opcionales
+## 9. Naranja: recomendaciones
+
+Entre el error y el capricho. Lo que la norma **deja elegir** —o admite de dos
+maneras— pero afecta a la ortografía o al sentido de la frase. El autor decide,
+como en el violeta; la diferencia es que decide sobre cómo se lee, no sobre cómo
+suena.
+
+| ¿Lo resuelve la norma? | Qué está en juego | Nivel |
+|---|---|---|
+| Sí | — | **Rojo** |
+| No, y el lector no puede reconciliarlo | continuidad, hecho comprobado, ambigüedad real | **Azul** |
+| No: la norma admite las dos | la claridad, la grafía, el sentido a primera lectura | **Naranja** |
+| No | el sonido, el ritmo, la palabra más precisa | **Violeta** |
+
+### Las cuatro categorías
+
+- **Puntuación** (`puntuacion`): donde la norma admite coma, punto y coma o punto
+  y una de las tres se lee sin tropiezo. El caso típico es la frase larga, con
+  comas dentro, entre dos oraciones completas. Se propone el punto antes que el
+  punto y coma, y dos o tres por capítulo es el techo (apartado 3).
+- **Grafía** (`grafia`): una variante admitida que la novela usa de dos maneras
+  (*setiembre* / *septiembre*, *psicología* / *sicología*, *guion* / *guión*,
+  *exmarido* / *ex marido*). Las dos son correctas: lo que chirría es la
+  incoherencia. La `nota` dice dónde está la otra forma, y lo que el autor
+  decida se anota en `biblia/lexico-y-estilo.md` como grafía canónica, para no
+  volver a preguntarlo. Si la grafía ya está fijada ahí, la discrepancia es
+  **rojo** (`nombre` para los nombres propios).
+- **Sentido** (`sentido`): una frase correcta que a primera lectura dice otra cosa
+  y obliga a volver atrás: un modificador pegado al sustantivo equivocado, un
+  *que* que puede colgar de dos antecedentes, una enumeración que se agrupa mal.
+  Si de verdad no se puede decidir qué quiere decir, es azul (`ambiguedad`); si se
+  entiende al segundo intento, es naranja.
+- **Gramática** (`gramatica`): la construcción que la norma tolera pero censura, o
+  que admite las dos opciones: el gerundio de posterioridad, la concordancia *ad
+  sensum* (*la mayoría pensaban*), un *cuyo* esquivado. El error claro, no: ese es
+  rojo.
+
+### Umbral y medida
+
+- **Sin tope, con umbral alto**: el lector tropieza, duda o vuelve atrás. Una
+  puntuación que simplemente podría ser otra no es una recomendación; es nada.
+- **Siempre con `nota`**, y la `nota` dice dos cosas: que la norma admite las dos
+  y por qué una se lee mejor aquí. Sin ese por qué, el autor no puede decidir y
+  la recomendación es una preferencia disfrazada.
+- La propuesta es la mínima que resuelve el tropiezo, nunca una reescritura.
+- Una recomendación que el autor deja tal cual queda **descartada**, como una
+  sugerencia: no vuelve mientras el pasaje siga igual, y no es un rechazo.
+- Nunca naranja: lo que la biblia fija como convención de la novela, lo que ya
+  está en `biblia/decisiones.md` y la variedad del español del autor.
+
+## 10. Violeta: sugerencias opcionales
 
 Lo que puede o no modificarse. El autor decide sin tener que justificarse, y una
 sugerencia que deja tal cual no es un rechazo: es una sugerencia descartada.
@@ -440,18 +500,19 @@ mano en su bolsillo*) · dijo-ismos en cadena · frases que pierden el sujeto.
 - Nunca violeta: la voz del autor, la oralidad, el léxico regional e inventado,
   la repetición con función, y cualquier cosa recogida en `biblia/decisiones.md`.
 
-## 10. Lo que no se corrige nunca
+## 11. Lo que no se corrige nunca
 
 - La voz del autor y la del narrador.
 - Oralidad, dialecto y sociolecto, en diálogo y en narrador si la biblia lo fija.
 - Fragmentos sin verbo usados como recurso rítmico.
 - Léxico inventado, topónimos y antropónimos de la novela.
 - Repetición con función retórica.
-- La coma entre oraciones yuxtapuestas: la norma deja elegir, y elige el autor.
+- La coma entre oraciones yuxtapuestas: la norma deja elegir, y elige el autor
+  (como mucho, naranja: apartado 9).
 - Cualquier sugerencia recogida en `biblia/decisiones.md`.
 - La longitud de un capítulo.
 
-## 11. Cuando el autor cuestiona un comentario
+## 12. Cuando el autor cuestiona un comentario
 
 - Reconsiderar el pasaje con la explicación aportada.
 - Si la intención resuelve el problema, **retirar el comentario explícitamente** y

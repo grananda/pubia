@@ -3,7 +3,7 @@ name: pubia-continuidad
 description: PUBIA skill. Cross-novel continuity audit via the command `pubia continuidad`: unlike `pubia revisa`, which works chapter by chapter, this one reads the whole manuscript against the bible and hunts what is only visible from above -- timeline impossibilities and derived ages, knowledge state (a character using a fact they cannot have yet, or asking about what they were already told), threads planted and never resolved and resolutions never planted, name drift, traits and objects that mutate between distant chapters, repeated scene beats, stalled arcs, accumulated anachronisms. It delivers a prioritized Markdown report with chapter references and quotes; it corrects no prose and proposes no style. Use when the user says "pubia continuidad", "revisa la coherencia de la novela", "que cabos sueltos tengo", "cuadra la cronologia", or before closing a draft.
 metadata:
   author: Julio Fernández
-  version: "0.3.5"
+  version: "0.4.0"
 ---
 
 # pubia-continuidad (PUBIA)

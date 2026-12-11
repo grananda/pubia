@@ -40,10 +40,10 @@ flowchart TD
     S["Scrivener<br/>escribes el capítulo"]
     D["Novela-sync/Draft/<br/>un fichero por escena"]
     L["leer_manuscrito.py<br/>texto canónico + huella"]
-    R["pubia revisa<br/>nueve pasadas"]
+    R["pubia revisa<br/>diez pasadas"]
     I["Investigación con fuentes<br/>primero fecha la escena"]
     A["anota_docx.py"]
-    X["cap-12-vN.docx<br/>rojo en línea, azul y violeta al margen<br/>e impresión como lector"]
+    X["cap-12-vN.docx<br/>rojo en línea; azul, naranja y violeta<br/>al margen; impresión como lector"]
     C["Corriges a mano en Scrivener"]
     BI["pubia biblia"]
     B["biblia/<br/>personajes · cronología · lugares · tramas<br/>léxico · investigación · decisiones"]
@@ -113,7 +113,7 @@ Requisitos: `uv` en el PATH. Los scripts declaran sus propias dependencias
 
 Arriba está el ciclo en Mermaid, que GitHub dibuja solo. `docs/ciclo-pubia.html` va más
 allá: el ciclo completo de
-una revisión, la regla del rojo, el azul y el violeta, y por qué la época es una propiedad de la
+una revisión, la regla de los cuatro niveles, y por qué la época es una propiedad de la
 escena y no de la novela, con las tres figuras en SVG. Es un fichero autónomo: se abre en
 el navegador sin servidor.
 
@@ -161,10 +161,13 @@ revisiones/
 - **El cuerpo del `.docx` es el manuscrito literal.** Se construye a partir del texto
   extraído, no de texto reescrito por el modelo: la revisión no puede alterar la prosa
   ni por accidente.
-- **Rojo solo para el error objetivo y crucial.** Donde la norma admite más de una opción
-  —la coma, el punto y coma o el punto entre oraciones yuxtapuestas— no hay error, y el
-  generador rechaza ese canje en rojo. Lo que obliga a detenerse va en azul
-  con su motivo, y solo si cruza el umbral; lo opcional, en violeta, sin insistir. La voz del autor, el dialecto, la oralidad, el léxico
+- **Cuatro niveles, y cada uno con su lista cerrada de categorías.** Rojo solo para el
+  error objetivo y crucial; azul para lo que obliga a detenerse, con su motivo y solo si
+  cruza el umbral; **naranja** para lo que la norma deja elegir pero afecta a la lectura
+  (la puntuación opcional entre oraciones, una grafía admitida que la novela usa de dos
+  maneras, una frase correcta que a primera lectura dice otra cosa); violeta para lo
+  opcional, sin insistir. El generador rechaza la marca que se sale de su nivel: un canje
+  de coma por punto y coma en rojo, por ejemplo, donde la norma deja elegir al autor. La voz del autor, el dialecto, la oralidad, el léxico
   regional e inventado y el lenguaje duro que es caracterización histórica no son
   faltas y no se comentan.
 - **Respeta la variedad del español.** `variedad` en `pubia.json` y las reglas de
@@ -194,15 +197,16 @@ Scripts deterministas, para que el modelo decida *qué* marcar y no *cómo* pint
   fuente estándar, con su `Draft/`) y `modo_parrafos`.
 - `anota_docx.py` — recibe ese JSON y el JSON de marcas y construye el `.docx` con
   comentarios OOXML reales (`w:commentRangeStart` / `w:comments`), correcciones en rojo
-  tachado más propuesta en negrita, sugerencias en violeta con subrayado punteado y la
-  propuesta opcional entre corchetes, portada con recuento por categoría, tabla resumen y
+  tachado más propuesta en negrita, recomendaciones en naranja con subrayado ondulado y
+  sugerencias en violeta con subrayado punteado —el nivel se distingue sin depender del
+  color— con su propuesta entre corchetes, portada con recuento por categoría, tabla resumen y
   la sección final de impresión como lector. Es estricto: si un anclaje no resuelve,
   dos correcciones se solapan o una marca usa una categoría que no es de su nivel (criterio
   o preferencia en rojo, algo opcional en azul, una categoría inventada en cualquiera), no escribe
   nada y dice cuál falla. Opciones:
   `--comentarios margen|inline|ambos` (el modo `inline` reproduce el formato
-  `COMENTARIO #n — sobre «frase exacta»: explicación` en cursiva dentro del cuerpo, azul o
-  violeta según el nivel), `--tipografia` / `--cuerpo` (por defecto Times New Roman 11) y
+  `COMENTARIO #n — sobre «frase exacta»: explicación` en cursiva dentro del cuerpo, en el
+  color de su nivel), `--tipografia` / `--cuerpo` (por defecto Times New Roman 11) y
   `--sin-numeros` (por defecto, cada párrafo lleva su número gris en el margen).
 - `comparar_versiones.py` — empareja los párrafos de dos rondas de un capítulo y dice cuáles
   modificó, añadió o borró el autor (o `SIN CAMBIOS`, si no ha sincronizado).
@@ -273,15 +277,16 @@ genera el `.docx`, comprueba que lleva comentarios OOXML reales, que el rojo tac
 aparece, el violeta punteado, los números de párrafo y las viñetas de la impresión como
 lector, la deducción de decisiones entre rondas y la comparación de versiones, y además verifica
 que el generador **se niega** a trabajar con un anclaje que no resuelve, con dos
-correcciones solapadas, con una preferencia de estilo marcada en rojo o con un punto y coma
-introducido en rojo donde la norma deja elegir al autor.
+correcciones solapadas, con una preferencia de estilo marcada en rojo, con un punto y coma
+introducido en rojo donde la norma deja elegir al autor o con una categoría de un nivel
+usada en otro.
 
 El release (`.github/workflows/release.yml`) se dispara solo cuando `VERSION` sube a un
 número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.6 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.4.0 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -299,7 +304,10 @@ conjunciones; la 0.3.3 señala, todas, la reiteración narrativa y la sobreexpli
 encadenadas: cada ronda guarda su texto, compara con la anterior y revisa como nuevo lo que
 corregiste. La 0.3.6 saca del rojo la coma entre oraciones yuxtapuestas —la norma admite
 coma, punto y coma o punto, así que elige el autor— y deja de proponer el punto y coma por
-defecto: solo en violeta, para la frase larga, con comas dentro, que obliga a releer.
+defecto. Y la 0.4.0 le da su sitio propio: un cuarto nivel, el **naranja**, para lo que la
+norma deja elegir pero afecta a la lectura —puntuación opcional, grafía admitida usada de
+dos maneras, una frase que a primera lectura dice otra cosa, una construcción tolerada pero
+censurada—, entre el azul que obliga a detenerse y el violeta que solo sugiere.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

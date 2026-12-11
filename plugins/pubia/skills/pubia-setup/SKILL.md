@@ -3,7 +3,7 @@ name: pubia-setup
 description: PUBIA skill. Prepares a novel's working folder for the rest of PUBIA via the command `pubia setup`: asks for the Scrivener sync folder, verifies it can actually read the draft, writes pubia.json (novel, author, language and variety, periods, sync folder, typographic conventions), creates the biblia/ and revisiones/ layout with the bible skeleton, adds a .gitignore, and explains step by step how to set up "Sync with External Folder" in Scrivener so the text flows out without copy-paste and nothing is ever written back into the project. It also states the read-only guarantee: PUBIA only writes inside biblia/ and revisiones/. Use when the user says "pubia setup", "configura la novela", "empezamos con una novela nueva", "donde pongo el manuscrito", or when another PUBIA skill finds no pubia.json.
 metadata:
   author: Julio Fernández
-  version: "0.3.5"
+  version: "0.4.0"
 ---
 
 # pubia-setup (PUBIA)
@@ -21,7 +21,7 @@ Ask only what you cannot deduce, in one go:
 3. **Variedad del español y tratamiento.** Es la pregunta que más errores evita: ¿español de España, de Puerto Rico, de Argentina…? ¿Los diálogos van en **ustedes** o en **vosotros**? ¿Hay voseo? ¿Hay personajes de otra variedad cuyo habla distinta es caracterización y no error? Sin esto, el corrector normaliza la novela hacia el castellano peninsular, que es el peor daño que puede hacer.
 4. **Ruta de la carpeta de sincronización de Scrivener** (ver abajo cómo crearla). **Es obligatoria** y es la única vez que se pide: queda en `scrivener_sync` de `pubia.json` y todas las skills la toman de ahí como fuente estándar. Si el autor la cambia algún día, se edita `pubia.json`, no se pasa a mano en cada comando.
 5. **Convenciones tipográficas** si el autor ya las tiene decididas (raya de diálogo, comillas, pensamientos en cursiva, cifras). Si no, se dejan las habituales del español y se anotan en la biblia cuando se vean en el texto.
-6. **Formato del entregable**, si tiene preferencia: comentarios al margen de Word (por defecto), comentarios en el cuerpo en cursiva (azul los editoriales, violeta las sugerencias), o ambos; tipografía y cuerpo (por defecto Times New Roman 11).
+6. **Formato del entregable**, si tiene preferencia: comentarios al margen de Word (por defecto), comentarios en el cuerpo en cursiva (azul los editoriales, naranja las recomendaciones, violeta las sugerencias), o ambos; tipografía y cuerpo (por defecto Times New Roman 11).
 7. **Si escribe más de una novela en la misma época y lugar**, ofrécele una carpeta de investigación compartida (`investigacion_compartida` en `pubia.json`): lo verificado sobre el período y el habla se acumula ahí y sirve para las demás novelas, en vez de investigarse otra vez desde cero. Si solo hay una novela, déjalo en `null`.
 
 ## Scrivener: sincronización con carpeta externa
