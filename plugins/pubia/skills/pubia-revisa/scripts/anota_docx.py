@@ -39,6 +39,8 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_UNDERLINE
 from docx.shared import Cm, Pt, RGBColor
 
+RAYA = "\u2014"  # raya de dialogo
+
 ROJO = RGBColor(0xC0, 0x00, 0x00)
 AZUL = RGBColor(0x1F, 0x4E, 0x79)
 VIOLETA = RGBColor(0x70, 0x30, 0xA0)  # distinguible del rojo tambien impreso y con daltonismo
@@ -98,6 +100,28 @@ def localizar(texto: str, buscar: str, ocurrencia: int) -> tuple[int, int]:
                 f"(aparece {total} vez/veces en el parrafo)"
             )
     return pos, pos + len(buscar)
+
+
+# La norma (Ortografia de la RAE, 2010) admite coma, punto y coma o punto entre
+# oraciones yuxtapuestas: canjearlos es preferencia del autor, no correccion. El
+# *comma splice* es una falta del ingles, no del espanol.
+CANJES_OPCIONALES = ({",", ";"}, {",", "."}, {";", "."})
+
+
+def canje_de_yuxtaposicion(buscar: str, propuesta: str) -> bool:
+    """True si el unico cambio entre los dos es canjear , ; y . entre si.
+
+    Se exceptua la puntuacion de dialogo, donde la raya manda y si es normativa.
+    """
+    if not buscar or not propuesta or RAYA in buscar or RAYA in propuesta:
+        return False
+
+    def plano(s: str) -> str:
+        return s.replace(";", ",").replace(".", ",").lower()
+
+    if buscar == propuesta or plano(buscar) != plano(propuesta):
+        return False
+    return any({a, b} in CANJES_OPCIONALES for a, b in zip(buscar, propuesta) if a != b)
 
 
 def etiqueta(categoria: str) -> str:
@@ -184,6 +208,28 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
             errores.append(f"{ref}: una correccion necesita 'propuesta' "
                            f"(para borrar sin sustituir usa tipo 'supresion')")
             continue
+        # Guardarrail del punto y coma: en rojo solo va la puntuacion normativa.
+        # Donde la norma admite coma, punto y coma o punto, elige el autor.
+        propuesta_txt = str(bruta.get("propuesta", ""))
+        if tipo in TIPOS_CORRECCION and ";" in propuesta_txt and ";" not in (buscar or ""):
+            errores.append(
+                f"{ref}: una correccion en rojo no puede introducir un punto y coma "
+                f"({buscar!r} -> {propuesta_txt!r}). Entre oraciones yuxtapuestas la norma "
+                f"admite coma, punto y coma o punto, asi que elige el autor. Si la frase es "
+                f"larga, lleva comas dentro y obliga a releer, va como 'sugerencia' (violeta, "
+                f"categoria 'redaccion'); si no, no va. "
+                f"Ver criterios-correccion.md, apartado 3, Puntuacion."
+            )
+            continue
+        if tipo in TIPOS_CORRECCION and canje_de_yuxtaposicion(buscar or "", propuesta_txt):
+            errores.append(
+                f"{ref}: canjear {buscar!r} por {propuesta_txt!r} no es un error: entre "
+                f"oraciones yuxtapuestas la coma, el punto y coma y el punto son las tres "
+                f"opciones que la norma deja al autor. Si la frase obliga a releer, va como "
+                f"'sugerencia' (violeta, categoria 'redaccion'); si no, no va. "
+                f"Ver criterios-correccion.md, apartado 3, Puntuacion."
+            )
+            continue
         if tipo == "comentario" and not str(bruta.get("texto", "")).strip():
             errores.append(f"{ref}: un comentario necesita 'texto'")
             continue
@@ -235,6 +281,18 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
         raise ErrorDeMarcas("\n".join(choques))
     avisos.extend(f"OMITIDA {c} (se conserva la primera)" for c in choques)
     marcas = [m for m in marcas if id(m) not in descartadas]
+
+    # Balance del punto y coma: el autor pidio expresamente no abusar de el, asi
+    # que un capitulo lleno de sugerencias que lo proponen avisa.
+    semis = [m for m in marcas if m["tipo"] == "sugerencia"
+             and ";" in str(m["propuesta"]) and ";" not in m["buscar"]]
+    if len(semis) > 3:
+        avisos.append(
+            f"{len(semis)} sugerencias proponen punto y coma en el mismo capitulo. "
+            f"No se propone por defecto: quedate con las frases largas, con comas dentro, "
+            f"que de verdad obligan a releer, y prefiere el punto cuando baste "
+            f"(criterios-correccion.md, apartado 3)."
+        )
 
     agrupadas: dict[int, list[dict]] = {}
     for n, m in enumerate(marcas, start=1):

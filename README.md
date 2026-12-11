@@ -161,7 +161,9 @@ revisiones/
 - **El cuerpo del `.docx` es el manuscrito literal.** Se construye a partir del texto
   extraído, no de texto reescrito por el modelo: la revisión no puede alterar la prosa
   ni por accidente.
-- **Rojo solo para el error objetivo y crucial.** Lo que obliga a detenerse va en azul
+- **Rojo solo para el error objetivo y crucial.** Donde la norma admite más de una opción
+  —la coma, el punto y coma o el punto entre oraciones yuxtapuestas— no hay error, y el
+  generador rechaza ese canje en rojo. Lo que obliga a detenerse va en azul
   con su motivo, y solo si cruza el umbral; lo opcional, en violeta, sin insistir. La voz del autor, el dialecto, la oralidad, el léxico
   regional e inventado y el lenguaje duro que es caracterización histórica no son
   faltas y no se comentan.
@@ -271,14 +273,15 @@ genera el `.docx`, comprueba que lleva comentarios OOXML reales, que el rojo tac
 aparece, el violeta punteado, los números de párrafo y las viñetas de la impresión como
 lector, la deducción de decisiones entre rondas y la comparación de versiones, y además verifica
 que el generador **se niega** a trabajar con un anclaje que no resuelve, con dos
-correcciones solapadas o con una preferencia de estilo marcada en rojo.
+correcciones solapadas, con una preferencia de estilo marcada en rojo o con un punto y coma
+introducido en rojo donde la norma deja elegir al autor.
 
 El release (`.github/workflows/release.yml`) se dispara solo cuando `VERSION` sube a un
 número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.3.5 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.3.6 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -294,7 +297,9 @@ descartaste. La 0.3.2 da pasada propia a la puntuación, las preposiciones y las
 conjunciones; la 0.3.3 señala, todas, la reiteración narrativa y la sobreexplicación; la
 0.3.4 numera los párrafos al margen del `.docx`; y la 0.3.5 hace las revisiones ilimitadas y
 encadenadas: cada ronda guarda su texto, compara con la anterior y revisa como nuevo lo que
-corregiste.
+corregiste. La 0.3.6 saca del rojo la coma entre oraciones yuxtapuestas —la norma admite
+coma, punto y coma o punto, así que elige el autor— y deja de proponer el punto y coma por
+defecto: solo en violeta, para la frase larga, con comas dentro, que obliga a releer.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

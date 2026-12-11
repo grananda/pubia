@@ -21,7 +21,8 @@ Se decide en este orden, y se para en el primer sí:
 gramática, el diccionario o un hecho ya establecido en la novela resuelven la
 duda, es rojo: ortografía, gramática, concordancia de género y número, rayas y
 puntuación de diálogo mal puestas, formas verbales, tratamiento. Si hace falta
-criterio, no lo es.
+criterio, no lo es. Y tampoco lo es aquello en lo que la norma admite más de una
+opción: la coma entre oraciones yuxtapuestas es la primera de esas (apartado 3).
 
 **Azul** (comentario al margen): umbral alto. Solo cuando hay una razón concreta
 para que el autor **se detenga** en ese pasaje: continuidad, inexactitud
@@ -144,7 +145,9 @@ después de la raya (`—No vendrá —dijo—. Nunca lo hace.`); si el inciso n
 habla, el parlamento se puntúa antes (`—No vendrá. —Cerró la puerta.`).
 
 **Puntuación.** Se revisa frase a frase, en su propia pasada: es donde más
-errores se escapan cuando se lee por el sentido.
+errores se escapan cuando se lee por el sentido. La pasada busca el error
+normativo, no ocasiones de repuntuar: donde la norma admite más de una opción,
+elige el autor.
 
 - Rojo:
   - Coma entre sujeto y verbo (*Los peones del cafetal, se fueron*), y entre verbo
@@ -161,11 +164,22 @@ errores se escapan cuando se lee por el sentido.
     punto tras signos de interrogación o exclamación.
   - Mayúscula indebida tras punto y coma, o tras dos puntos salvo cita o
     encabezamiento; minúscula tras punto.
-- Violeta (`redaccion`), solo si dificulta la lectura: una frase larga en la que
-  una coma, un punto y coma o un punto evitarían releer; una coma opcional cuya
-  ausencia cambia el sentido a primera vista.
-- Nada: la puntuación como estilo. Frases largas encadenadas con comas, el
-  polisíndeton, la yuxtaposición, el punto que corta en seco, la ausencia de comas
+- **Nunca rojo: la coma entre oraciones yuxtapuestas.** La *Ortografía* de la
+  RAE (2010) admite coma, punto y coma o punto entre dos oraciones completas muy
+  ligadas, sobre todo si son breves: *No confiaba en su esposo, sabía que nunca
+  actuaría*. Canjear esa coma por punto y coma es una preferencia, no una
+  corrección: el *comma splice* es una falta del inglés, no del español.
+  `anota_docx.py` rechaza el canje en rojo y dice por qué.
+- **El punto y coma no se propone por defecto.** Solo cuando la frase es larga
+  **y** lleva comas dentro **y** obliga a releer; y entonces en violeta
+  (`redaccion`), con el motivo. Si con un punto basta, se propone el punto: el
+  punto y coma acumulado vuelve el ritmo del capítulo más cortado y formal de lo
+  que el autor escribió. Dos o tres sugerencias así por capítulo es el techo
+  razonable; si salen muchas más, lo que falla es el umbral, no el texto.
+- Violeta (`redaccion`), solo si dificulta la lectura: esa frase larga; una coma
+  opcional cuya ausencia cambia el sentido a primera vista.
+- Nada: la puntuación como estilo. Frases largas encadenadas con comas, la
+  yuxtaposición, el polisíndeton, el punto que corta en seco, la ausencia de comas
   opcionales: si el texto se entiende y es coherente en el autor, es voz.
 
 **Preposiciones.** Rojo cuando el régimen es inequívocamente incorrecto o la
@@ -433,6 +447,7 @@ mano en su bolsillo*) · dijo-ismos en cadena · frases que pierden el sujeto.
 - Fragmentos sin verbo usados como recurso rítmico.
 - Léxico inventado, topónimos y antropónimos de la novela.
 - Repetición con función retórica.
+- La coma entre oraciones yuxtapuestas: la norma deja elegir, y elige el autor.
 - Cualquier sugerencia recogida en `biblia/decisiones.md`.
 - La longitud de un capítulo.
 

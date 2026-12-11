@@ -206,6 +206,51 @@ with tempfile.TemporaryDirectory() as tmp:
                   "--salida", str(t / "no5.docx")],
                  "no es una categoria objetiva", t / "no5.docx")
 
+    # El punto y coma: la norma deja elegir entre coma, punto y coma y punto
+    # entre oraciones yuxtapuestas, asi que el canje NO es rojo en ningun sentido.
+    espera_fallo("rojo: la coma entre oraciones yuxtapuestas no es error",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "yx.json", [
+                      {"parrafo": 4, "tipo": "correccion", "buscar": "almacen, pero",
+                       "propuesta": "almacen; pero", "categoria": "puntuacion",
+                       "nota": "Dos oraciones completas."}])),
+                  "--salida", str(t / "no9.docx")],
+                 "punto y coma", t / "no9.docx")
+    espera_fallo("rojo: canjear el punto por coma entre oraciones tampoco",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "yp.json", [
+                      {"parrafo": 2, "tipo": "correccion", "buscar": "aclarara. El olor",
+                       "propuesta": "aclarara, el olor", "categoria": "puntuacion"}])),
+                  "--salida", str(t / "no10.docx")],
+                 "yuxtapuestas", t / "no10.docx")
+    # ...pero la via violeta sigue abierta para la frase que obliga a releer.
+    espera_exito("violeta: el punto y coma si cabe como sugerencia",
+                 [str(ANOTA), "--fuente", str(fuente),
+                  "--marcas", str(marcas(t / "ys.json", [
+                      {"parrafo": 4, "tipo": "sugerencia", "buscar": "almacen, pero",
+                       "propuesta": "almacen; pero", "categoria": "redaccion",
+                       "nota": "La frase es larga y lleva comas dentro."}])),
+                  "--salida", str(t / "ys.docx")])
+    # Y si el capitulo se llena de ellas, avisa.
+    r = espera_exito("violeta: avisa cuando se abusa del punto y coma",
+                     [str(ANOTA), "--fuente", str(fuente),
+                      "--marcas", str(marcas(t / "ym.json", [
+                          {"parrafo": 2, "tipo": "sugerencia", "buscar": "batey antes",
+                           "propuesta": "batey; antes", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 2, "tipo": "sugerencia", "buscar": "quemao le",
+                           "propuesta": "quemao; le", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 4, "tipo": "sugerencia", "buscar": "almacen, pero",
+                           "propuesta": "almacen; pero", "categoria": "redaccion",
+                           "nota": "Frase larga."},
+                          {"parrafo": 4, "tipo": "sugerencia", "buscar": "orden de",
+                           "propuesta": "orden; de", "categoria": "redaccion",
+                           "nota": "Frase larga."}])),
+                      "--salida", str(t / "ym.docx")])
+    if r.returncode == 0 and "AVISO" not in r.stdout:
+        fallos.append(f"punto y coma: 4 sugerencias y ningun aviso de abuso\n{r.stdout}")
+
     # Las conjunciones tienen su categoria de rojo: *y* ante *i-* es *e*.
     espera_exito("rojo: conjuncion",
                  [str(ANOTA), "--fuente", str(fuente),

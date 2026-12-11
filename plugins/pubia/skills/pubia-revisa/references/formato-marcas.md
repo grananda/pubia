@@ -91,6 +91,14 @@ referente ya establecido), `omision` (palabra omitida o duplicada), `paronimo`
 `lexico` **no es categoría de rojo**: cambiar una palabra por otra mejor es una
 preferencia, y las preferencias van en violeta, como sugerencia opcional.
 
+`puntuacion` en rojo es solo lo normativo. El script rechaza una corrección cuyo
+único cambio sea canjear entre sí coma, punto y coma y punto (*esposo, sabía* →
+*esposo; sabía*), y rechaza cualquier corrección que introduzca un punto y coma
+que no estuviera: la norma admite los tres entre oraciones yuxtapuestas, así que
+elige el autor. Si la frase es larga y obliga a releer, va como `sugerencia` de
+`redaccion`. Se exceptúa la puntuación de diálogo, donde la raya `—` manda y sí
+es normativa.
+
 **Comentarios (azul, margen o cuerpo). Umbral alto, exigen detenerse:**
 `continuidad`, `cronologia`, `personaje`, `trama`, `historia` (anacronismo o
 inexactitud **comprobada**), `incertidumbre` (las fuentes no concluyen),
