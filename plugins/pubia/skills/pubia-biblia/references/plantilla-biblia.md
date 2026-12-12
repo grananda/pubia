@@ -199,6 +199,8 @@ Incluye las variantes que la norma admite por igual: la novela elige una, y
   ni canjear por punto y coma; como mucho, recomendación naranja si la frase es larga,
   lleva comas dentro y obliga a releer.
 - Pensamiento en cursiva, sin comillas.
+- Comillas latinas `« »`; inglesas `“ ”` solo dentro de ellas.
+- Elisiones con apóstrofo tipográfico `’` (*pa’*, *pa’l*, *mi’jo*), también entre dos palabras.
 - Cifras: años en cifras; cantidades por debajo de cien, en letra.
 
 ## Voz del narrador

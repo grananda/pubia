@@ -101,8 +101,14 @@ a propósito: eso es caracterización, y se anota en la biblia, no se corrige.
 - **Voseo** (*vos tenés, decime*): si la biblia lo declara, es canon.
 - **Léxico regional**: *batey, mi'jo, chavos, guagua, jíbaro, bohío*. No se
   sustituyen por sinónimos peninsulares ni se marcan como localismos.
-- **Tipografía**: raya `—` para el diálogo y comillas latinas son la convención
-  por defecto, pero manda lo que diga `biblia/lexico-y-estilo.md`.
+- **Tipografía**: raya `—` para el diálogo por defecto, pero manda lo que diga
+  `biblia/lexico-y-estilo.md`.
+- **Comillas, según el idioma del texto**: en español, latinas `« »` en primer
+  nivel, inglesas `“ ”` dentro de ellas y simples `‘ ’` en el tercero; en inglés,
+  `“ ”` y, dentro, `‘ ’`, nunca latinas. Las rectas (`"`) no son tipográficas en
+  ninguno. Unas comillas que no son las del idioma son rojo (`tipografia`), con
+  la propuesta ya cambiada; lo que está citado en otra lengua dentro de un texto
+  español lleva igualmente las latinas.
 
 ## 2. Oralidad y dialecto: no normalizar
 
@@ -120,6 +126,18 @@ azul, no rojo.
 
 Cuando aparezca una forma oral nueva, no marcarla: anotarla para que
 `pubia biblia` la recoja como canon.
+
+**El apóstrofo de las elisiones** (*pa'*, *na'*, *pa’l río*, *mi’jo*) es una
+convención de la novela, no una falta: la Ortografía académica lo admite para
+reflejar la pronunciación, también entre dos palabras (*pa’l*), y también admite
+escribir sin él (*pal*). Lo decide el autor y se fija en
+`biblia/lexico-y-estilo.md` (con apóstrofo o sin él, y si el apóstrofo es el
+tipográfico `’`):
+
+- Fijada: lo que se aparta es rojo (`tipografia`), forma a forma.
+- Sin fijar: no se corrige; si la novela la escribe de dos maneras, naranja
+  (`grafia`) una vez, con dónde está la otra, para que el autor la fije. Nunca se
+  pregunta capítulo a capítulo lo que ya preguntó un informe anterior.
 
 ---
 
@@ -260,10 +278,29 @@ preposición falta o sobra:
 - Nada: el polisíndeton y la asíndeton deliberados.
 
 **Gramática**: dequeísmo y queísmo; concordancia a distancia y con colectivos;
-leísmo de cosa, laísmo, *le* invariable con plural; gerundio de posterioridad y
-especificativo; *haber* impersonal en plural (*habían tres*); condicional por
-subjuntivo; infinitivo por imperativo; *detrás mío*, *en base a*, *contra más*;
-anacoluto; correlación de tiempos en el estilo indirecto.
+leísmo de cosa, laísmo, *le* invariable con plural; gerundios (abajo); *haber*
+impersonal en plural (*habían tres*); condicional por subjuntivo; infinitivo por
+imperativo; *detrás mío*, *en base a*, *contra más*; anacoluto; correlación de
+tiempos en el estilo indirecto.
+
+**Gerundios.** Se pesan **todos**, uno a uno, y no por criterio propio sino por
+esta escala. La pregunta es qué relación tiene la acción del gerundio con la del
+verbo principal:
+
+| Relación | Ejemplo | Nivel |
+|---|---|---|
+| Especificativo: el gerundio hace de adjetivo de un sustantivo | *un barco transportando café*; *una caja conteniendo cartas*; *la ley regulando los precios* | **Rojo** (`gramatica`) → *que transportaba* |
+| Posterioridad clara: sucede después, sin ser su efecto | *Salió de casa, llegando a las ocho*; *Estudió en Sevilla, marchando luego a Cuba* | **Rojo** (`gramatica`) → *y llegó*, *y luego marchó* |
+| Posterioridad con matiz de consecuencia, que se discute | *Fueron llevados al cuartel, quedando la construcción custodiada* | **Naranja** (`gramatica`), con la `nota` que diga que la norma lo tolera y por qué *y quedó* se lee mejor |
+| Consecuencia inmediata | *La tierra tembló, alertando a Dorothy* | Nada |
+| Simultaneidad, modo, causa, condición | *Entró riendo*; *continuó señalando*; *Siendo tarde, se fue* | Nada |
+
+- En el diálogo la vara es la misma para el especificativo; la posterioridad en
+  boca de un personaje que habla así es voz, salvo que el narrador la repita.
+- La duda entre dos filas se resuelve hacia la de abajo: si no se sabe si es
+  posterior o consecuencia, no es rojo.
+- El informe dice cuántos gerundios se pesaron y cuántos se marcaron, como hace
+  con los candidatos de puntuación: «23 gerundios: 1 rojo, 1 naranja».
 
 ---
 
@@ -432,7 +469,8 @@ suena.
   Si de verdad no se puede decidir qué quiere decir, es azul (`ambiguedad`); si se
   entiende al segundo intento, es naranja.
 - **Gramática** (`gramatica`): la construcción que la norma tolera pero censura, o
-  que admite las dos opciones: el gerundio de posterioridad, la concordancia *ad
+  que admite las dos opciones: el gerundio de posterioridad que se lee como
+  consecuencia (la escala, en el apartado 3), la concordancia *ad
   sensum* (*la mayoría pensaban*), un *cuyo* esquivado. El error claro, no: ese es
   rojo.
 

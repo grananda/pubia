@@ -296,7 +296,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.4.0 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.4.1 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -325,7 +325,11 @@ y ahí elige el autor; el punto y coma deja de proponerse por defecto. Y a la ve
 sitio propio con un cuarto nivel, el **naranja**, para lo que la norma deja elegir pero
 afecta a la lectura —puntuación opcional, grafía admitida usada de dos maneras, una frase
 que a primera lectura dice otra cosa, una construcción tolerada pero censurada—, entre el
-azul que obliga a detenerse y el violeta que solo sugiere.
+azul que obliga a detenerse y el violeta que solo sugiere. La 0.4.1 pesa todos los gerundios
+con una escala fija (especificativo y posterioridad clara, rojo; posterioridad que se lee
+como consecuencia, naranja; el resto, nada), pone las comillas que tocan según el idioma
+—latinas en español, inglesas en inglés— y trata el apóstrofo de las elisiones (*pa’l*)
+como convención que fija el autor.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),
