@@ -13,7 +13,8 @@ inciso que no es de habla sin puntuar el parlamento, signos de apertura que
 faltan, espacios antes de un signo o que faltan despues, puntos suspensivos mal
 contados, punto antes de comillas de cierre, mayuscula tras coma o punto y coma,
 minuscula tras punto, conectores sin coma, vocativos sin coma, comillas,
-parentesis o rayas de inciso desparejados.
+parentesis o rayas de inciso desparejados, y comillas del idioma: latinas «»
+si el texto es en espanol, inglesas “” si es en ingles.
 
 Es un suelo, no un techo: lo que necesita entender la frase (coma entre sujeto y
 verbo, relativo explicativo) lo sigue buscando la pasada de puntuacion. Y es una
@@ -154,12 +155,79 @@ def revisar_dialogo(p: dict, h: Hallazgos, raya: str) -> None:
               "minúscula. Comprueba cuál de las dos es.", None, "dialogo")
 
 
-def revisar_general(p: dict, h: Hallazgos, minusculas: set[str], comillas: str) -> None:
+# Comillas segun el idioma del texto. Espanol: latinas «» en primer nivel,
+# inglesas “” dentro de ellas y simples ‘’ en el tercero. Ingles: “” y, dentro,
+# ‘’; las latinas no se usan. Las rectas (") no son tipograficas en ninguno.
+COMILLAS = {"es": ("«", "»"), "en": ("“", "”")}
+
+
+def idioma_de(valor: str) -> str:
+    """'es-PR' -> 'es'; 'en-US' -> 'en'. Lo que no sea ingles se trata como espanol."""
+    return "en" if (valor or "").strip().lower().startswith("en") else "es"
+
+
+def pares_comillas(t: str, abre: str, cierra: str) -> list[tuple[int, int]]:
+    """Posiciones (inicio, fin) de cada par abre…cierra; las rectas se emparejan de dos en dos."""
+    pares, pila = [], []
+    for i, c in enumerate(t):
+        if abre == cierra == '"':
+            if c == '"':
+                if pila:
+                    pares.append((pila.pop(), i))
+                else:
+                    pila.append(i)
+        elif c == abre:
+            pila.append(i)
+        elif c == cierra and pila:
+            pares.append((pila.pop(), i))
+    return pares
+
+
+def dentro_de(pares: list[tuple[int, int]], i: int) -> bool:
+    return any(a < i < b for a, b in pares)
+
+
+def revisar_comillas(p: dict, h: Hallazgos, idioma: str) -> None:
     t = p["texto"]
-    # Signos de apertura que faltan, y aperturas sin cierre.
+    if idioma == "es":
+        latinas = pares_comillas(t, "«", "»")
+        # “” dentro de «» es el segundo nivel: correcto. Fuera, van latinas.
+        malas = [(a, b, "«", "»") for a, b in pares_comillas(t, "“", "”") if not dentro_de(latinas, a)]
+        malas += [(a, b, "“", "”") if dentro_de(latinas, a) else (a, b, "«", "»")
+                  for a, b in pares_comillas(t, '"', '"')]
+        motivo = ("El texto está en español: comillas latinas «», no inglesas ni rectas "
+                  "(las inglesas “” solo dentro de unas latinas).")
+    else:
+        inglesas = pares_comillas(t, "“", "”")
+        malas = [(a, b, "‘", "’") if dentro_de(inglesas, a) else (a, b, "“", "”")
+                 for a, b in pares_comillas(t, "«", "»") + pares_comillas(t, '"', '"')]
+        motivo = ("The text is in English: curly double quotes “”, not guillemets «» nor "
+                  "straight quotes (single ‘’ inside double).")
+    for a, b, abre, cierra in sorted(malas):
+        if b - a <= 80:
+            h.add(p, "comillas-idioma", a, b + 1, motivo, abre + t[a + 1:b] + cierra, "tipografia")
+        else:
+            x, y = contexto(t, a, a + 1, 0, 12)
+            h.add(p, "comillas-idioma", x, y, motivo + f" Ábrelas con {abre} y ciérralas con {cierra}.",
+                  None, "tipografia")
+    # Una comilla del tipo equivocado sin pareja tambien se ve (la falta de
+    # pareja en si la avisa "desparejado").
+    ajenas = "“”\"" if idioma == "es" else "«»\""
+    vistas = {i for x, y, _, _ in malas for i in (x, y)}
+    if idioma == "es":
+        vistas |= {i for x, y in pares_comillas(t, "“", "”") for i in (x, y)}
+    for i, c in enumerate(t):
+        if c in ajenas and i not in vistas:
+            x, y = contexto(t, i, i + 1, 0, 12)
+            h.add(p, "comillas-idioma", x, y, motivo, None, "tipografia")
+
+
+def revisar_general(p: dict, h: Hallazgos, minusculas: set[str], idioma: str) -> None:
+    t = p["texto"]
+    # Signos de apertura que faltan, y aperturas sin cierre (solo en espanol).
     abiertos: list[int] = []
     inicio_frase = 0
-    for i, c in enumerate(t):
+    for i, c in enumerate(t if idioma == "es" else ""):
         if c in "¿¡":
             abiertos.append(i)
         elif c in "?!":
@@ -223,7 +291,7 @@ def revisar_general(p: dict, h: Hallazgos, minusculas: set[str], comillas: str) 
     for m in re.finditer(r",,|;;|::|,\.|\.,|,;|;,", t):
         a, b = contexto(t, m.start(), m.end(), 10, 0)
         h.add(p, "signo-doble", a, b, "Dos signos de puntuación seguidos donde va uno.")
-    for m in re.finditer(r"(?<![?!.])\.([»”\"])", t):
+    for m in re.finditer(r"(?<![?!.])\.([»”\"])", t) if idioma == "es" else ():
         a, b = contexto(t, m.start(), m.end(), 12, 0)
         h.add(p, "punto-antes-de-comillas", a, b,
               "El punto va después de las comillas de cierre, no antes: «no».",
@@ -243,14 +311,14 @@ def revisar_general(p: dict, h: Hallazgos, minusculas: set[str], comillas: str) 
               f"Mayúscula tras «{m.group(1)}» en una palabra que el capítulo escribe en minúscula: "
               "no es nombre propio.")
 
-    for conector in CONECTORES:
+    for conector in CONECTORES if idioma == "es" else []:
         for m in re.finditer(rf"(?i)(?<![{LETRA}])({conector})(?![{LETRA}])(?!\s*[,.;:?!)»—])"
                              rf"(?!\s+(?:que|de|el|la|lo|los|las|su|sus|eso|esto|ello)\b)", t):
             a, b = contexto(t, m.start(1), m.end(1), 0, 10)
             h.add(p, "coma-tras-conector", a, b, f"«{m.group(1)}» como conector lleva coma detrás.",
                   t[a:m.end(1)] + "," + t[m.end(1):b])
 
-    for voc in VOCATIVOS:
+    for voc in VOCATIVOS if idioma == "es" else []:
         for m in re.finditer(rf"(?i)(?<![{LETRA}])({voc})\s+([{MAY}][{MIN}]+)(?![{LETRA}])", t):
             if not es_nombre(m.group(2), minusculas):
                 continue
@@ -267,12 +335,7 @@ def revisar_general(p: dict, h: Hallazgos, minusculas: set[str], comillas: str) 
             h.add(p, "desparejado", a, b,
                   f"{nombre.capitalize()} sin pareja en el párrafo (salvo cita que sigue en el "
                   f"párrafo siguiente).")
-    if comillas == "«»":
-        for m in re.finditer(r"[“”\"]", t):
-            a, b = contexto(t, m.start(), m.end(), 0, 10)
-            h.add(p, "comillas-convencion", a, b,
-                  "La novela usa comillas latinas («»); estas son otras.", None, "tipografia")
-            break
+    revisar_comillas(p, h, idioma)
 
     if p["tipo"] == "narracion" and t.count("—") % 2 == 1:
         i = t.rfind("—")
@@ -287,15 +350,21 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Candidatos mecanicos de puntuacion y rayas de dialogo.")
     ap.add_argument("--fuente", required=True, help="JSON de leer_manuscrito.py del capitulo")
     ap.add_argument("--config", help="pubia.json: convenciones de raya y comillas")
+    ap.add_argument("--idioma", help="es / en (por defecto, el 'idioma' de pubia.json; si no, es)")
     ap.add_argument("--salida", help="JSON con los candidatos")
     args = ap.parse_args()
 
     fuente = json.loads(Path(args.fuente).expanduser().read_text(encoding="utf-8"))
-    conv = {}
+    config = {}
     if args.config and Path(args.config).expanduser().exists():
-        conv = json.loads(Path(args.config).expanduser().read_text(encoding="utf-8")).get("convenciones", {})
+        config = json.loads(Path(args.config).expanduser().read_text(encoding="utf-8"))
+    conv = config.get("convenciones", {})
     raya = conv.get("raya_dialogo", "—")
-    comillas = conv.get("comillas", "")
+    idioma = idioma_de(args.idioma or config.get("idioma", "es"))
+    if conv.get("comillas") and conv["comillas"] != "".join(COMILLAS[idioma]):
+        print(f"AVISO: convenciones.comillas dice {conv['comillas']!r}, pero el texto es "
+              f"{'inglés' if idioma == 'en' else 'español'}: mando las {''.join(COMILLAS[idioma])}.",
+              file=sys.stderr)
 
     parrafos = [p for p in fuente["parrafos"] if p["tipo"] not in ("titulo", "separador")]
     minusculas = palabras_minuscula(parrafos)
@@ -303,7 +372,7 @@ def main() -> int:
     for p in parrafos:
         if p["tipo"] == "dialogo":
             revisar_dialogo(p, h, raya)
-        revisar_general(p, h, minusculas, comillas)
+        revisar_general(p, h, minusculas, idioma)
 
     h.lista.sort(key=lambda x: (x["parrafo"], p_index(fuente, x)))
     for n, c in enumerate(h.lista, start=1):

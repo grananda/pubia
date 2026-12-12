@@ -3,7 +3,7 @@ name: pubia-biblia
 description: PUBIA skill. Builds and maintains the novel bible via the command `pubia biblia`: the persistent memory that lets the corrector check continuity across a whole novel written over months. It reads the manuscript from the Scrivener sync folder and extracts into Markdown under biblia/ (personajes, cronologia, lugares, tramas, lexico-y-estilo, decisiones) every fact the text commits to -- exact spellings, physical traits, kinships, ages, dates, places and distances, objects, who knows what and since when, open plot threads, invented lexicon and style conventions -- each with the chapter it comes from, separating author canon from inferences still to confirm. It works incrementally by document fingerprint, never rewrites declared canon, and flags contradictions instead of picking a side. Use when the user says "actualiza la biblia", "pubia biblia", "extrae los personajes", "apunta esto como canon", "que sabemos de este personaje", or after writing new chapters.
 metadata:
   author: Julio Fernández
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # pubia-biblia (PUBIA)

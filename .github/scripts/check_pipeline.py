@@ -602,7 +602,8 @@ with tempfile.TemporaryDirectory() as tmp:
             "—¡Fuera de aquí! —gritó.", "—Pues —dijo—, no sé.",
             "Llegó tarde —como siempre—. Nadie dijo nada.", "Dijo «no». Luego se fue... y volvió.",
             "Sin embargo, nadie se movió. Hola, Marta. Marta vino a las 10:30 con 3,5 kilos.",
-            "El Sr. Pérez llegó. ¿Qué hora es?, se preguntó."]
+            "El Sr. Pérez llegó. ¿Qué hora es?, se preguntó.",
+            "Leyó «el cartel decía “cerrado” en rojo» y siguió."]
     MAL = {"- Hola, Marta.": "raya-dialogo", "— Ya voy.": "espacio-tras-raya",
            "—Ya voy—dijo Tomás.": "espacio-antes-inciso",
            "—No vendrá —dijo.— Nunca lo hace.": "signo-antes-de-raya",
@@ -612,7 +613,8 @@ with tempfile.TemporaryDirectory() as tmp:
            "Sin embargo nadie vino.": "coma-tras-conector", "Dijo «no.» Y se fue.": "punto-antes-de-comillas",
            "Se fue . Volvió.": "espacio-antes-de-signo", "Llegó tarde —como siempre. Calló.": "inciso-sin-cerrar",
            "—Pues, —dijo— no sé.": "coma-antes-de-inciso", "Él miró.luego se fue.": "falta-espacio-despues",
-           "—Adiós Marta.": "vocativo-sin-coma"}
+           "—Adiós Marta.": "vocativo-sin-coma", "Dijo “no” y se fue.": "comillas-idioma",
+           'Gritó "basta" dos veces.': "comillas-idioma"}
     punt = t / "punt"
     (punt / "Draft").mkdir(parents=True)
     (punt / "Draft" / "01-P.txt").write_text("\n".join(BIEN + list(MAL)) + "\n", encoding="utf-8")
@@ -638,6 +640,25 @@ with tempfile.TemporaryDirectory() as tmp:
             fallos.append("puntuacion: un candidato trae un 'buscar' que no es literal del parrafo")
         else:
             hechas.append(f"puntuacion y rayas: {len(MAL)} errores detectados, 0 falsos sobre {len(BIEN)} frases correctas")
+
+    # Comillas segun el idioma: en ingles, “” y nada de ¿¡ ni punto fuera de las comillas.
+    ing = t / "ing"
+    (ing / "Draft").mkdir(parents=True)
+    (ing / "Draft" / "01-E.txt").write_text(
+        "He said, “Fine.” Are you coming? Yes!\n“She told me ‘never’ again,” he said.\n"
+        "She read «closed» on the door.\n", encoding="utf-8")
+    ef = t / "ing.json"
+    corre([str(LEER), "--fuente", str(ing), "--salida", str(ef)])
+    r = corre([str(PUNTUA), "--fuente", str(ef), "--idioma", "en", "--salida", str(t / "ing-c.json")])
+    if r.returncode != 0:
+        fallos.append(f"comillas: el comprobador fallo en ingles\n{r.stderr}")
+    else:
+        cands = json.loads((t / "ing-c.json").read_text(encoding="utf-8"))["candidatos"]
+        if [(c["regla"], c["buscar"], c.get("propuesta")) for c in cands] != \
+                [("comillas-idioma", "«closed»", "“closed”")]:
+            fallos.append(f"comillas: en ingles se esperaba solo «closed» -> “closed” y salio {cands}")
+        else:
+            hechas.append("comillas segun el idioma: latinas en espanol, inglesas en ingles")
 
     # Estado de las revisiones: sin revisar, abierta, cerrada y cambiada.
     if sidecar.exists():
