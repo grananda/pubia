@@ -162,8 +162,21 @@ def etiqueta(categoria: str) -> str:
 
 # ------------------------------------------------------------ preparar marcas
 
+def parrafos_cerrados(cambios: dict) -> set[int]:
+    """Parrafos donde una ronda posterior a la primera ya no busca violetas.
+
+    Son los que el autor no ha tocado desde la ronda anterior y no lindan con uno
+    tocado: sus sugerencias ya tuvieron su ronda. Una nueva ahi no es un hallazgo,
+    es otro gusto, y por eso vuelven cosas distintas en cada pasada.
+    """
+    tocados = set(cambios.get("modificados", [])) | set(cambios.get("nuevos", []))
+    abiertos = {i + d for i in tocados for d in (-1, 0, 1)}
+    return {f["id"] for f in cambios.get("parrafos", [])
+            if f.get("estado") == "igual" and f["id"] not in abiertos}
+
+
 def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
-             tolerante: bool = False) -> dict[int, list[dict]]:
+             tolerante: bool = False, cerrados: set[int] | None = None) -> dict[int, list[dict]]:
     """Valida las marcas y las agrupa por parrafo, resueltas a offsets.
 
     Estricto por defecto: cualquier marca invalida aborta. Con `tolerante`, las
@@ -277,6 +290,14 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
                 f"opciones que la norma deja al autor. Si la frase obliga a releer, va como "
                 f"'recomendacion' (naranja, categoria 'puntuacion'); si no, no va. "
                 f"Ver criterios-correccion.md, apartado 3, Puntuacion."
+            )
+            continue
+        if tipo == "sugerencia" and cerrados and pid in cerrados:
+            errores.append(
+                f"{ref}: sugerencia nueva en el parrafo {pid}, que no ha cambiado desde la ronda "
+                f"anterior. Las violetas de un texto ya revisado tuvieron su ronda: en las "
+                f"siguientes solo se buscan en lo que el autor ha tocado y sus vecinos. Si el "
+                f"autor pide sugerencias nuevas en todo el capitulo, usa --violeta-todo."
             )
             continue
         if tipo == "comentario" and not str(bruta.get("texto", "")).strip():
@@ -782,6 +803,10 @@ def main() -> int:
     ap.add_argument("--cuerpo", type=float, default=11, help="Tamano del cuerpo en puntos")
     ap.add_argument("--sin-numeros", action="store_true",
                     help="No numerar los parrafos en el margen izquierdo")
+    ap.add_argument("--cambios", help="<id>-vN.cambios.json de comparar_versiones.py: en una ronda "
+                                      "posterior a la primera, las violetas solo van en lo tocado")
+    ap.add_argument("--violeta-todo", action="store_true",
+                    help="Con --cambios, admitir violetas tambien en los parrafos sin tocar")
     ap.add_argument("--tolerante", action="store_true",
                     help="No abortar si una marca no ancla: la omite y la reporta")
     args = ap.parse_args()
@@ -795,7 +820,10 @@ def main() -> int:
 
     avisos: list[str] = []
     try:
-        agrupadas = preparar(fuente, marcas_json, avisos, tolerante=args.tolerante)
+        cerrados = None
+        if args.cambios and not args.violeta_todo:
+            cerrados = parrafos_cerrados(json.loads(Path(args.cambios).expanduser().read_text(encoding="utf-8")))
+        agrupadas = preparar(fuente, marcas_json, avisos, tolerante=args.tolerante, cerrados=cerrados)
     except ErrorDeMarcas as exc:
         print("MARCAS INVÁLIDAS — no se ha generado nada:\n" + str(exc), file=sys.stderr)
         print("\nCorrige el JSON de marcas y vuelve a ejecutar "

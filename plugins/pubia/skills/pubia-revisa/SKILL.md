@@ -3,7 +3,7 @@ name: pubia-revisa
 description: PUBIA skill. Conservative review of a novel chapter via `pubia revisa`: a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, checks it against the novel bible and marks in four tiers: red inline only for crucial objective errors (spelling, grammar, agreement, dialogue dashes, tratamiento); blue comments for what demands a stop (continuity, verified inaccuracy, ambiguity, narrative logic); orange recommendations where the norm leaves the choice open but the reading suffers (optional punctuation, a spelling used both ways, a sentence that first reads wrong); violet optional suggestions (cacophony, repetition, wording, rhythm, a better word). Unlimited rounds. It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pubia revisa".
 metadata:
   author: Julio Fernández
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # pubia-revisa (PUBIA)
@@ -14,6 +14,7 @@ Use this skill when the author has written or rewritten text in Scrivener and wa
 - `pubia revisa cap 12` / `pubia revisa 07-El-cafetal` (a chapter or document by name)
 - `pubia revisa escena "el cafetal"` (a scene)
 - `pubia revisa todo` (the whole draft; warn about size first)
+- `pubia revisa cap 12 sugerencias` (a later round that looks for violet suggestions in the whole chapter again, not only in what changed)
 - `pubia revisa pendientes` / "¿qué capítulos faltan?" (what has never been reviewed, has changed since its round, or is still open)
 - `pubia revisa parrafo 23` / "mira esta frase" / "¿esto cuadra con el cap. 4?" (a targeted question: see *Scope the work to the question*)
 
@@ -154,6 +155,8 @@ uv run ${CLAUDE_PLUGIN_ROOT}/skills/pubia-revisa/scripts/anota_docx.py \
   --resumen  revisiones/cap-07/cap-07-v1.resumen.md
 ```
 
+In a round after the first, add `--cambios revisiones/<id>/<id>-vN.cambios.json` (see *Every round, as many as it takes*).
+
 Options: `--comentarios margen` (default: real Word comments), `inline` (italic notes in the body, in the colour of their tier, citing the exact phrase) or `ambos`; `--tipografia` and `--cuerpo` (default Times New Roman 11). Honour `comentarios`, `tipografia` and `cuerpo` from `pubia.json` when present (copy `novela`, `autor` and `revisor` from `pubia.json` into the marks' `meta`: the first two head the cover, `revisor` signs the comments).
 
 The script is strict on purpose: if an anchor does not resolve, two corrections overlap or a mark's category does not belong to its tier, it writes nothing and names the offending mark. Fix the JSON and run again; do not reach for `--tolerante` to silence it. (`--tolerante` exists for a human in a hurry: it drops only the failing marks and lists them, and the report must say which ones were dropped.)
@@ -171,6 +174,8 @@ Short and useful. Red findings are in the document, never only in this report. S
 There is **no limit on revisions**. The author corrects, syncs, asks again, and each round is a full review: v2, v3, v12, as many as the chapter needs. Never answer "this chapter was already reviewed", and never review only the old marks: a round reviews the chapter as it is now.
 
 The paragraphs the author touched are where the next errors are. A correction often leaves a new one behind -- a fixed word that no longer agrees with the rest of the sentence, a rewritten clause that repeats a word from the line before, a leftover comma, a dash out of place, a new sentence that contradicts something in the bible. Take `modificados` and `nuevos` from `<id>-vN.cambios.json` and run **every pass** over them as over text you have never seen, before the rest of the chapter. Mark what you find there without hedging: it is new, so it has no decision yet. Count them apart in the report ("n new after the corrections to vK").
+
+**Violet has one round per passage.** Red, blue and orange are looked for in the whole chapter every round: an error is an error whenever it is found. Violet is taste, and taste never runs out -- a passage read again always yields one more "better word" -- so a round after the first looks for violet suggestions **only in `modificados`, `nuevos` and the paragraphs next to them**. An unchanged passage already had its violet round; new suggestions there are not findings, they are noise that buries the ones that matter. Pass `--cambios revisiones/<id>/<id>-vN.cambios.json` to `anota_docx.py` and it refuses a violet mark on an untouched paragraph. Only when the author asks for it (`pubia revisa cap 12 sugerencias`, "busca sugerencias nuevas en todo") add `--violeta-todo`. The other side of this: in the **first** round, the violet pass goes paragraph by paragraph to the end of the chapter, so that what it finds is complete, not a sample.
 
 For what was already marked, mark by mark against the inference of step 2 and the decisions of every earlier round:
 
