@@ -595,6 +595,23 @@ with tempfile.TemporaryDirectory() as tmp:
             fallos.append(f"comparar: parrafo nuevo o eliminado mal detectado ({c3})\n{r2.stderr}")
         else:
             hechas.append("comparar versiones: sin cambios, modificado, nuevo y eliminado entre rondas")
+        # En la ronda siguiente, las violetas solo en lo tocado (p4) y sus vecinos.
+        if c2:
+            txt = {p["id"]: p["texto"] for p in json.loads(nueva.read_text(encoding="utf-8"))["parrafos"]}
+            lejos = next(i for i in sorted(txt) if abs(i - 4) > 1 and txt[i].split())
+            def violeta(pid):
+                return {"parrafo": pid, "tipo": "sugerencia", "buscar": txt[pid].split()[0],
+                        "propuesta": "X", "categoria": "lexico", "nota": "Mas preciso."}
+            base = [str(ANOTA), "--fuente", str(nueva), "--cambios", str(t / "c2.json")]
+            espera_fallo("ronda siguiente: violeta nueva en un parrafo sin tocar",
+                         base + ["--marcas", str(marcas(t / "vl.json", [violeta(lejos)])),
+                                 "--salida", str(t / "vl.docx")], "no ha cambiado", t / "vl.docx")
+            r = corre(base + ["--marcas", str(marcas(t / "vt.json", [violeta(4)])), "--salida", str(t / "vt.docx")])
+            r2 = corre(base + ["--violeta-todo", "--marcas", str(t / "vl.json"), "--salida", str(t / "vt2.docx")])
+            if r.returncode != 0 or r2.returncode != 0:
+                fallos.append(f"ronda siguiente: violeta en lo tocado o con --violeta-todo rechazada\n{r.stderr}{r2.stderr}")
+            else:
+                hechas.append("ronda siguiente: violetas solo en lo tocado, salvo --violeta-todo")
 
     # Puntuacion y rayas: lo correcto no da candidatos y cada error sembrado si.
     BIEN = ["—No vendrá —dijo—. Nunca lo hace.", "—No vendrá. —Cerró la puerta.",

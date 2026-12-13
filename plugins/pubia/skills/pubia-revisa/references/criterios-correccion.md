@@ -492,6 +492,12 @@ suena.
 Lo que puede o no modificarse. El autor decide sin tener que justificarse, y una
 sugerencia que deja tal cual no es un rechazo: es una sugerencia descartada.
 
+**Una ronda por pasaje.** El gusto no se agota: un párrafo releído siempre da otra
+«palabra mejor». Por eso las violetas se buscan a fondo en la primera ronda, párrafo a
+párrafo hasta el final, y en las siguientes solo en lo que el autor ha tocado y sus
+vecinos (`anota_docx.py --cambios` lo hace cumplir). Lo demás ya tuvo su ronda; solo
+se reabre si el autor lo pide.
+
 ### Se marcan una a una, si de verdad chirrían
 
 - **Cacofonía** (`cacofonia`): sonidos que tropiezan al leer en voz alta (*la
