@@ -190,6 +190,8 @@ def main() -> int:
             "comentario": marca.get("texto") or marca.get("nota", ""),
             # Si la marca repite una de una ronda anterior, cual (p. ej. "v1#7").
             "previa": marca.get("previa", ""),
+            # Si pubia rebatio aqui un rechazo anterior: lo que el autor decida ahora es definitivo.
+            "replica": marca.get("replica", ""),
             "decision_autor": decision,
             "nota_autor": nota_autor,
             "decision_inferida": inferida,
@@ -209,6 +211,10 @@ def main() -> int:
     print(f"total {len(filas)}  ·  rechazadas {len(rechazadas)}  ·  "
           f"aceptadas {sum(1 for f in filas if 'aceptada' in (f['decision_autor'], f['decision_inferida']))}  ·  "
           f"descartadas {sum(1 for f in filas if f['decision_inferida'] == 'descartada')}")
+    definitivas = [f for f in filas if f["replica"] and "aceptada" not in (f["decision_autor"], f["decision_inferida"])]
+    if definitivas:
+        print(f"replicas no aceptadas {len(definitivas)} [{', '.join(str(f['n']) for f in definitivas)}]: "
+              "la ultima palabra es del autor; van a decisiones.md como regla y no vuelven")
     if not anotadas and not despues:
         print("AVISO: sin --docx anotado, --decision ni --nueva-fuente no hay nada que deducir; "
               "pasa al menos uno.")

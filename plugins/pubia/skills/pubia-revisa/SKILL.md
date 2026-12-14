@@ -3,7 +3,7 @@ name: pubia-revisa
 description: PUBIA skill. Conservative review of a novel chapter via `pubia revisa`: a .docx of suggestions that NEVER overwrites the manuscript. Governing principle: do not write for the author. It reads the chapter from the Scrivener sync folder, checks it against the novel bible and marks in four tiers: red inline only for crucial objective errors (spelling, grammar, agreement, dialogue dashes, tratamiento); blue comments for what demands a stop (continuity, verified inaccuracy, ambiguity, narrative logic); orange recommendations where the norm leaves the choice open but the reading suffers (optional punctuation, a spelling used both ways, a sentence that first reads wrong); violet optional suggestions (cacophony, repetition, wording, rhythm, a better word). Unlimited rounds. It respects the author's voice and dialect, researches before claiming an anachronism, and closes with a frank "Impresion como lector". Use when the user says "revisa el capitulo 12", "corrige esta escena", "pubia revisa".
 metadata:
   author: Julio Fernández
-  version: "0.4.2"
+  version: "0.4.3"
 ---
 
 # pubia-revisa (PUBIA)
@@ -181,7 +181,9 @@ For what was already marked, mark by mark against the inference of step 2 and th
 
 | What happened in vK | In vN |
 |---|---|
-| Rejected (any tier), or in `decisiones.md` | Never again, not in any later round. |
+| Rejected, and `pubia decisiones` left it as `réplica pendiente` (PUBIA's reasons outweigh the author's: a cited norm, a verified fact, a contradiction the author missed) | **Once more**, as the same mark with `previa` and `replica`: the argument in two or three lines. See `criterios-correccion.md`, section 12. |
+| Rejected after a `replica`, or left as it was after one | Never again: the author has the last word. `anota_docx.py` refuses a second rebuttal of the same mark. |
+| Any other rejection (any tier), or in `decisiones.md` | Never again, not in any later round. |
 | Orange or violet `descartada` (left as it was) | Not again while the passage is unchanged. If the author rewrites it, it is new text and is judged afresh. |
 | Red still in the text, no decision | Marked again, with `previa: "vK#n"` and `nota` saying it was already marked in vK, so the author can fix it or reject it for good. |
 | Blue `sin cambios`, no decision | Raised again only if it still matters, with `previa`; a comment the author read and left is close to a rejection: ask instead of repeating it a third time. |
