@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -175,8 +176,23 @@ def parrafos_cerrados(cambios: dict) -> set[int]:
             if f.get("estado") == "igual" and f["id"] not in abiertos}
 
 
+def marca_anterior(carpeta: Path | None, previa: str) -> dict | None:
+    """La marca 'vK#n' tal como quedo en el sidecar de la ronda K, si esta en la carpeta."""
+    m = re.fullmatch(r"v(\d+)#(\d+)", previa or "")
+    if not m or carpeta is None:
+        return None
+    for sidecar in carpeta.glob(f"*-v{m.group(1)}.resueltas.json"):
+        try:
+            datos = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        return next((x for x in datos.get("marcas", []) if x.get("n") == int(m.group(2))), None)
+    return None
+
+
 def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
-             tolerante: bool = False, cerrados: set[int] | None = None) -> dict[int, list[dict]]:
+             tolerante: bool = False, cerrados: set[int] | None = None,
+             carpeta: Path | None = None) -> dict[int, list[dict]]:
     """Valida las marcas y las agrupa por parrafo, resueltas a offsets.
 
     Estricto por defecto: cualquier marca invalida aborta. Con `tolerante`, las
@@ -300,6 +316,20 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
                 f"autor pide sugerencias nuevas en todo el capitulo, usa --violeta-todo."
             )
             continue
+        # Replica: pubia puede rebatir una vez el rechazo del autor; despues, la
+        # ultima palabra es del autor y la marca no vuelve.
+        previa = str(bruta.get("previa", "")).strip()
+        replica = str(bruta.get("replica", "")).strip()
+        if replica and not previa:
+            errores.append(f"{ref}: una 'replica' contesta a un rechazo de una ronda anterior: "
+                           f"necesita 'previa' (p. ej. \"v1#7\")")
+            continue
+        anterior = marca_anterior(carpeta, previa)
+        if anterior and str(anterior.get("replica", "")).strip():
+            errores.append(f"{ref}: la marca {previa} ya fue una replica. El autor la volvio a "
+                           f"rechazar o la dejo estar: tiene la ultima palabra y no se marca mas. "
+                           f"Va a biblia/decisiones.md como regla.")
+            continue
         if tipo == "comentario" and not str(bruta.get("texto", "")).strip():
             errores.append(f"{ref}: un comentario necesita 'texto'")
             continue
@@ -308,6 +338,13 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
                            f"permite al autor decidir si la quiere")
             continue
 
+        nota, texto = bruta.get("nota", ""), bruta.get("texto", "")
+        if replica:
+            linea = f"Réplica a tu «no» en {previa}: {replica}"
+            if tipo == "comentario":
+                texto = f"{texto}\n{linea}"
+            else:
+                nota = f"{nota}\n{linea}" if str(nota).strip() else linea
         marcas.append({
             "ref": ref,
             "tipo": tipo,
@@ -318,9 +355,10 @@ def preparar(fuente: dict, marcas_json: dict, avisos: list[str],
             "anclada": bool(buscar),
             "buscar": buscar or parrafo["texto"],
             "propuesta": bruta.get("propuesta", ""),
-            "nota": bruta.get("nota", ""),
-            "texto": bruta.get("texto", ""),
-            "previa": str(bruta.get("previa", "")).strip(),
+            "nota": nota,
+            "texto": texto,
+            "previa": previa,
+            "replica": replica,
         })
 
     if errores and not tolerante:
@@ -823,7 +861,8 @@ def main() -> int:
         cerrados = None
         if args.cambios and not args.violeta_todo:
             cerrados = parrafos_cerrados(json.loads(Path(args.cambios).expanduser().read_text(encoding="utf-8")))
-        agrupadas = preparar(fuente, marcas_json, avisos, tolerante=args.tolerante, cerrados=cerrados)
+        agrupadas = preparar(fuente, marcas_json, avisos, tolerante=args.tolerante, cerrados=cerrados,
+                             carpeta=Path(args.salida).expanduser().parent)
     except ErrorDeMarcas as exc:
         print("MARCAS INVÁLIDAS — no se ha generado nada:\n" + str(exc), file=sys.stderr)
         print("\nCorrige el JSON de marcas y vuelve a ejecutar "
@@ -868,7 +907,7 @@ def main() -> int:
                  "fuente": args.fuente,
                  "sha256_fuente": fuente["meta"].get("sha256", "")},
         "marcas": [{k: m[k] for k in ("n", "parrafo", "tipo", "categoria", "inicio", "fin",
-                                      "buscar", "propuesta", "nota", "texto", "previa")}
+                                      "buscar", "propuesta", "nota", "texto", "previa", "replica")}
                    for m in resueltas],
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

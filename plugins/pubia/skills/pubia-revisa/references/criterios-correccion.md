@@ -635,11 +635,35 @@ mano en su bolsillo*) · dijo-ismos en cadena · frases que pierden el sujeto.
 - Cualquier sugerencia recogida en `biblia/decisiones.md`.
 - La longitud de un capítulo.
 
-## 12. Cuando el autor cuestiona un comentario
+## 12. Cuando el autor cuestiona o rechaza una marca
 
-- Reconsiderar el pasaje con la explicación aportada.
-- Si la intención resuelve el problema, **retirar el comentario explícitamente** y
-  anotarlo en `biblia/decisiones.md`. No defenderlo por inercia.
-- Diferenciar norma lingüística de preferencia estilística, y decir cuál es cuál.
-- No insistir en una alternativa por ser más convencional.
-- Ser breve y preciso.
+Primero se reconsidera el pasaje con la razón del autor. Después, una de dos:
+
+- **La razón del autor pesa más** (su intención resuelve el problema, es su voz, es
+  canon de la novela, o la marca era discutible): se **retira explícitamente** y se
+  anota en `biblia/decisiones.md`. No se defiende por inercia ni por ser lo más
+  convencional.
+- **Las razones de pubia pesan más**: se **rebate, una vez**. Solo cuando hay algo
+  que el autor puede comprobar y que su razón no contesta:
+  - la norma, citada (*Ortografía* o *Nueva gramática* de la RAE, DLE, DPD), cuando
+    el autor la cree de otra manera;
+  - un hecho verificado, con su fuente, cuando el autor lo da por bueno sin serlo;
+  - una contradicción con la biblia o con otro capítulo que el autor no ha visto
+    (con el capítulo y la cita);
+  - una consecuencia concreta de lectura que su razón no tiene en cuenta (*el
+    lector entiende que habla Tomás, no Marta*).
+
+  La réplica va en la siguiente ronda, como la misma marca con `previa` y
+  `replica`: el argumento en dos o tres líneas, sin repetir lo ya dicho. Si el
+  autor la rechaza otra vez, o la deja estar, **la última palabra es suya**: pasa
+  a `decisiones.md` como regla y no vuelve. `anota_docx.py` rechaza una segunda
+  réplica sobre la misma marca.
+
+**Nunca se rebate**: la voz, el dialecto, la oralidad, el ritmo ni el gusto (ninguna
+violeta: el autor no tiene que justificarse); una razón del tipo *me gusta así* o
+*es intencionado*; ni lo que ya está en `decisiones.md`. Se distingue siempre norma
+de preferencia, y se dice cuál es cuál. Breve y preciso.
+
+En el chat vale lo mismo: si el autor discute una marca en la conversación, se le
+puede contestar una vez con el argumento; si mantiene su decisión, se acata y se
+anota.

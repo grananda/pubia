@@ -94,6 +94,7 @@ dice **dónde** y **qué** anotar.
 | `nota` | sí en `recomendacion` y `sugerencia`; opcional en el resto | El por qué. En una corrección o supresión genera además un comentario al margen; en una recomendación o una sugerencia **es** el comentario. |
 | `texto` | sí en `comentario` | El comentario. Es lo que leerá el autor en el margen de Word. |
 | `previa` | no | Si la marca vuelve de una ronda anterior, cuál: `"v1#7"`. No se pinta; pasa al sidecar y a `decisiones.json` para seguir el hilo entre rondas. |
+| `replica` | no | Solo con `previa`: el argumento con el que pubia rebate, una vez, el rechazo del autor a esa marca. Se añade al comentario como «Réplica a tu «no» en v1#7: …». Si la marca previa ya fue una réplica, `anota_docx.py` la rechaza: la última palabra es del autor. |
 
 ## Taxonomía
 

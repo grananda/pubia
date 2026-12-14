@@ -3,7 +3,7 @@ name: pubia-decisiones
 description: PUBIA skill. Closes the loop of a revision via the command `pubia decisiones`: finds out which suggestions the author accepted and which they rejected, and records the rejections in biblia/decisiones.md so the corrector never marks them again. It reads the Decision column of the revision .docx if the author filled it in in Word, and/or re-extracts the manuscript after the manual corrections and deduces mark by mark whether the original text is still there or the proposal already made it in. The author can also just say it in chat ("rechazo la 2 y la 3"). Rejections become permanent rules, with their reason, so that recurring decisions about voice and style stop being re-litigated on every pass. Use when the user says "pubia decisiones", "ya he corregido el capitulo", "rechazo estas sugerencias", "apunta que esto no se toca", "esto es intencionado", or similar.
 metadata:
   author: Julio Fernández
-  version: "0.4.0"
+  version: "0.4.3"
 ---
 
 # pubia-decisiones (PUBIA)
@@ -60,6 +60,9 @@ Drop the options you do not have (`--docx` if the column is empty, the re-extrac
 ## What you record
 
 In `biblia/decisiones.md`:
+
+**Before recording a rejection, weigh it.** Reread the passage with the author's reason (`nota_autor`). If the reason holds -- or is about voice, dialect, rhythm, taste, any violet, or just *es intencionado* -- record it as below. If PUBIA's reasons clearly outweigh it -- a norm the author has wrong (cite it), a fact that is verifiably otherwise (with the source), a contradiction with the bible or another chapter they have not seen, a reading consequence their reason does not answer -- do not write a rule yet: record the row as `rechazada · réplica pendiente`, tell the author in one or two lines why, and the next `pubia revisa` rebuts it **once** in the document (`previa` + `replica`; see `criterios-correccion.md`, section 12). A rejection of that rebuttal, or silence, is final: the row becomes `rechazada (definitiva tras réplica)` and gets its rule. `leer_decisiones.py` lists those as `replicas no aceptadas`. The author can always cut it short: *no la rebatas* makes it final straight away.
+
 
 - **One row per rejection**: date, chapter, mark number and category, what was proposed, and the decision with its reason, in the author's words where you have them.
 - **A permanent rule** whenever the rejection generalises. This is the valuable part:

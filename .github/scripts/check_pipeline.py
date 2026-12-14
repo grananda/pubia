@@ -567,6 +567,30 @@ with tempfile.TemporaryDirectory() as tmp:
                           "--nueva-fuente", str(nueva), "--salida", str(t / "dec-pisada.json")],
                          "huella", t / "dec-pisada.json")
 
+    # Replica: pubia rebate una vez un rechazo; despues manda el autor.
+    if sidecar.exists():
+        rep = {"parrafo": 4, "tipo": "correccion", "buscar": "habia dio", "propuesta": "habia dado",
+               "categoria": "verbo", "nota": "Participio.", "previa": "v1#1",
+               "replica": "«dio» no es participio: con «habia» va «dado» (RAE, Nueva gramatica 28.5)."}
+        espera_fallo("replica sin la marca a la que contesta",
+                     [str(ANOTA), "--fuente", str(fuente), "--marcas",
+                      str(marcas(t / "rp0.json", [{**rep, "previa": ""}])), "--salida", str(t / "cap-07-v9.docx")],
+                     "previa", t / "cap-07-v9.docx")
+        r = corre([str(ANOTA), "--fuente", str(fuente), "--marcas", str(marcas(t / "rp.json", [rep])),
+                   "--salida", str(t / "cap-07-v2.docx")])
+        s2 = t / "cap-07-v2.resueltas.json"
+        lado = json.loads(s2.read_text(encoding="utf-8"))["marcas"] if s2.exists() else []
+        if r.returncode != 0 or not lado or "Réplica" not in lado[0]["nota"] or not lado[0].get("replica"):
+            fallos.append(f"replica: no se pinta o no llega al sidecar\n{r.stderr}")
+        else:
+            hechas.append("replica: rebate un rechazo con su argumento y queda en el sidecar")
+            espera_fallo("replica: una segunda vez sobre la misma marca",
+                         [str(ANOTA), "--fuente", str(fuente), "--marcas",
+                          str(marcas(t / "rp2.json", [{**rep, "previa": f"v2#{lado[0]['n']}",
+                                                       "replica": "Insisto."}])),
+                          "--salida", str(t / "cap-07-v3.docx")],
+                         "ultima palabra", t / "cap-07-v3.docx")
+
     # Que parrafos toco el autor entre dos rondas: modificado, nuevo, eliminado.
     if fuente.exists() and nueva.exists():
         r = corre([str(COMPARA), "--antes", str(fuente), "--despues", str(fuente)])
