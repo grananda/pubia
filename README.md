@@ -296,7 +296,7 @@ número que todavía no tiene etiqueta, así que es idempotente.
 
 ## Estado
 
-Plugin `pubia` en la versión 0.4.3 (marketplace en `VERSION`). La 0.2.0 incorporó la
+Plugin `pubia` en la versión 0.4.4 (marketplace en `VERSION`). La 0.2.0 incorporó la
 doctrina de corrección conservadora: principio rector, umbrales de rojo y azul,
 variedades del español y tratamiento, oralidad que no se normaliza, protocolo de
 investigación con fuentes e impresión como lector. La 0.3.0 la afina y la hace
@@ -333,7 +333,9 @@ como convención que fija el autor. La 0.4.2 da a las sugerencias violetas una s
 pasaje: en las siguientes solo se buscan en lo que has tocado, para que no vuelvan cosas
 nuevas sobre un texto que no ha cambiado (salvo que lo pidas). La 0.4.3 deja que pubia rebata, una vez y con
 argumentos comprobables, un rechazo tuyo cuando sus razones pesan más; si mantienes tu
-decisión, la última palabra es tuya y la marca no vuelve.
+decisión, la última palabra es tuya y la marca no vuelve. La 0.4.4 juzga el gerundio de
+posterioridad como la RAE: por el tiempo entre las dos acciones. Inmediato (*salió dando un
+portazo*), se admite; lejano (*siendo hallado dos semanas después*), rojo.
 
 Probado de extremo a extremo con dos capítulos de prueba, uno peninsular y uno de
 variedad puertorriqueña: extracción desde carpeta de sincronización (RTF y TXT),

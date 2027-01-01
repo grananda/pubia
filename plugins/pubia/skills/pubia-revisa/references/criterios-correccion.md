@@ -284,21 +284,33 @@ imperativo; *detrás mío*, *en base a*, *contra más*; anacoluto; correlación 
 tiempos en el estilo indirecto.
 
 **Gerundios.** Se pesan **todos**, uno a uno, y no por criterio propio sino por
-esta escala. La pregunta es qué relación tiene la acción del gerundio con la del
-verbo principal:
+esta escala. Lo que decide el de posterioridad es **el tiempo que separa las dos
+acciones**, no si una es consecuencia de la otra. La RAE: el gerundio no debe
+señalar una acción posterior a la del verbo al que complementa; pero cuando las dos
+acciones, sin ser estrictamente simultáneas, están tan próximas en el tiempo que
+casi se funden, su uso es plenamente admisible (*Salió dando un portazo*). Es
+censurable si están lejanas (*⊗Se denunció la desaparición del joven, siendo
+hallado dos semanas después*).
+
+Antes de clasificar uno, pregúntate: **¿cuánto tiempo pasa entre la acción del
+verbo y la del gerundio?**
 
 | Relación | Ejemplo | Nivel |
 |---|---|---|
 | Especificativo: el gerundio hace de adjetivo de un sustantivo | *un barco transportando café*; *una caja conteniendo cartas*; *la ley regulando los precios* | **Rojo** (`gramatica`) → *que transportaba* |
-| Posterioridad clara: sucede después, sin ser su efecto | *Salió de casa, llegando a las ocho*; *Estudió en Sevilla, marchando luego a Cuba* | **Rojo** (`gramatica`) → *y llegó*, *y luego marchó* |
-| Posterioridad con matiz de consecuencia, que se discute | *Fueron llevados al cuartel, quedando la construcción custodiada* | **Naranja** (`gramatica`), con la `nota` que diga que la norma lo tolera y por qué *y quedó* se lee mejor |
-| Consecuencia inmediata | *La tierra tembló, alertando a Dorothy* | Nada |
+| Posterioridad lejana: entre las dos acciones media un tiempo (horas, días, un viaje, otra escena) | *Se denunció la desaparición, siendo hallado dos semanas después*; *Salió de casa, llegando a Sevilla al anochecer*; *Estudió en Sevilla, marchando luego a Cuba* | **Rojo** (`gramatica`) → *y fue hallado*, *y llegó*, *y luego marchó* |
+| Posterioridad cuya distancia el texto no deja ver: puede ser inmediata o no | *Firmó el contrato, mudándose a la hacienda* | **Naranja** (`gramatica`), con la `nota` que diga que la norma solo lo admite si las acciones son inmediatas y que aquí no se sabe |
+| Posterioridad inmediata: la segunda acción sigue a la primera sin pausa, casi se funde con ella | *Salió dando un portazo*; *La tierra tembló, alertando a Dorothy*; *Se levantó, yéndose hacia la puerta* | Nada |
 | Simultaneidad, modo, causa, condición | *Entró riendo*; *continuó señalando*; *Siendo tarde, se fue* | Nada |
 
+- Las marcas que dan la distancia son de tiempo (*después, luego, más tarde, al
+  día siguiente, semanas después, al llegar*) o de espacio recorrido (*llegando a*
+  otro lugar): con ellas, es rojo. Sin ellas, se juzga por lo que exigen las
+  acciones: un portazo sigue a la salida; una llegada a otra ciudad, no.
 - En el diálogo la vara es la misma para el especificativo; la posterioridad en
   boca de un personaje que habla así es voz, salvo que el narrador la repita.
-- La duda entre dos filas se resuelve hacia la de abajo: si no se sabe si es
-  posterior o consecuencia, no es rojo.
+- La duda entre dos filas se resuelve hacia la de abajo: si no se sabe si la
+  distancia es corta o larga, no es rojo.
 - El informe dice cuántos gerundios se pesaron y cuántos se marcaron, como hace
   con los candidatos de puntuación: «23 gerundios: 1 rojo, 1 naranja».
 
@@ -469,8 +481,8 @@ suena.
   Si de verdad no se puede decidir qué quiere decir, es azul (`ambiguedad`); si se
   entiende al segundo intento, es naranja.
 - **Gramática** (`gramatica`): la construcción que la norma tolera pero censura, o
-  que admite las dos opciones: el gerundio de posterioridad que se lee como
-  consecuencia (la escala, en el apartado 3), la concordancia *ad
+  que admite las dos opciones: el gerundio de posterioridad cuya distancia en
+  el tiempo el texto no deja ver (la escala, en el apartado 3), la concordancia *ad
   sensum* (*la mayoría pensaban*), un *cuyo* esquivado. El error claro, no: ese es
   rojo.
 
